@@ -86,6 +86,26 @@ class PublicExportSafetyTests(unittest.TestCase):
         unrelated_marker = module.CREDENTIAL_PATTERNS[0].encode()
         self.assertTrue(flagged(published + b"\n" + unrelated_marker + b"=synthetic-test-value"))
 
+    def test_empty_header_template_in_runtime_entrypoints(self) -> None:
+        module = self._module()
+        header = module.BEARER_AUTHORIZATION.encode("ascii") + b" "
+        empty = header + b"\x00"
+        valued = header + b"synthetic-test-value\x00"
+        for directory in module.RUNTIME_BUNDLE_RELS:
+            entry = directory / module.runtime_bundle.ENTRYPOINT_NAME
+            for path, data, flagged in (
+                (entry, empty, False),
+                (entry, valued, True),
+                (entry, empty + valued, True),
+                (entry, header, True),
+                (directory / "other", empty, True),
+                (Path("other") / entry.name, empty, True),
+                (None, empty, True),
+            ):
+                with self.subTest(path=path, data=data):
+                    findings = module._content_violations(data, "fixture", renamed_candidate=False, mask_path=path)
+                    self.assertEqual(any(f.kind == "credential_material" for f in findings), flagged)
+
     def test_export_gate_uses_the_shared_manifest_validator(self) -> None:
         path = ROOT / "scripts" / "check-public-export-safety.py"
         spec = importlib.util.spec_from_file_location("direct_export", path)

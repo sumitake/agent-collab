@@ -65,9 +65,10 @@ INTERNAL_PROMPT_PATTERNS = (
     "private_prompt",
     "governance_prompt_template",
 )
+BEARER_AUTHORIZATION = "Authorization: Bearer"
 CREDENTIAL_PATTERNS = (
     "aws_secret_access_key",
-    "authorization: bearer",
+    BEARER_AUTHORIZATION,
     "-----begin private key-----",
     "xai_api_key",
     "openai_api_key",
@@ -220,6 +221,9 @@ def _bytes_contains(data: bytes, pattern: str) -> bool:
 
 
 def _mask_harmless_audit_literals(data: bytes, relative: Path | None) -> bytes:
+    if relative and relative.name == runtime_bundle.ENTRYPOINT_NAME and relative.parent in RUNTIME_BUNDLE_RELS:
+        # The compiled header template ends before the runtime-supplied credential.
+        return data.replace(BEARER_AUTHORIZATION.encode("ascii") + b" \x00", b"\x00")
     if relative == Path("plugins/agent-collab/README.md"):
         # Only complete name-only bullets are public configuration documentation.
         bullets = {f"- `{name}`".encode("ascii") for name in METADATA_READER_BINDINGS}
