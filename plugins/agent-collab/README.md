@@ -220,8 +220,9 @@ are `wire_contract_sha256`, `request_id`, `quality_profile`, `effort_class`,
 `deadline_ms`, `budget_limit`, and `latency_value` are optional bounded routing
 inputs. A work unit requires `id`, descriptor-admitted `capability`, and
 `depends_on`, and exactly one of `payload` or `payload_ref`. Live dispatch
-requires a materialized `payload`; `explicit_target`, `native_restrictions`,
-and size estimates are optional.
+requires a materialized `payload`. A work unit can include `explicit_target`,
+`native_restrictions` and size estimates. A named target can also take `model`
+as an opaque catalog ID or exact label from its plan.
 
 For example, set `dispatch_requested` to `false` and include this work unit
 to plan a Gemini repository architecture review from a checkout:
@@ -230,14 +231,49 @@ to plan a Gemini repository architecture review from a checkout:
 {"id":"design","capability":"architecture.repository","explicit_target":"gemini","depends_on":[],"payload":"Review the module boundaries and identify one maintainability risk."}
 ```
 
-For live Gemini architecture or governance, set `gemini_model` on the explicitly
-targeted work unit to the currently qualified frontier model’s catalog ID or
-exact label. The native catalog supplies no frontier ranking. For general or
-frontend code generation, supply a disposable checkout. The runtime uses the
-selected native Gemini Orchestrator, or you can choose one for this work unit
-using `gemini_model`. An ambiguous or unavailable selection
-stops before inference. The caller verifies source and response identity for
-governance and reviews and tests the returned diff for code generation.
+Read the targeted planning decision's `model_selection` for eligible native
+IDs and labels, the recommendation and the public fields that support it. If a
+selection is missing, ambiguous or unavailable, the decision reports its
+`unmet_preconditions`. Planning and live dispatch use the same selection rule.
+The runtime rechecks native availability at dispatch. A model-selection stop
+marked `provider_attempted: false` consumes zero provider attempts. Correcting
+the selection preserves the caller's bounded fresh-review allowance.
+
+A targeted Gemini architecture or governance request can omit `gemini_model`.
+Use `model` with `explicit_target` to choose explicitly. Existing callers can
+still use `gemini_model` on Gemini work units that accept it. The runtime
+checks explicit and host-recorded choices against the role
+and generation required for the task. General and frontend Gemini code
+generation use the Orchestrator role and a disposable checkout.
+
+For review, architecture and governance, the selector considers the newest
+eligible generation of the requested capability class, using published model
+metadata and the host's native inventory. A current preview can qualify.
+Set `require_stable` to stop when the current generation has no eligible
+stable model. The optional public aggregate can supply missing metadata on
+subscription-only hosts. Set `AGENT_COLLAB_MODEL_METADATA_FIRST_PARTY_ONLY=1`
+to use only the provider's own evidence. The decision records the source
+of its recommendation. Independent review still requires model evidence from the
+returned response.
+
+To save a choice for a role, use `~/.agent-collab/model-selection.json` on the
+host. Key each selection by logical agent and the part of the capability before
+the dot. An explicit work-unit choice takes precedence. This example sets a host preference.
+
+```json
+{"require_stable":true,"selections":{"gemini":{"architecture":"<catalog ID or exact label>"}}}
+```
+
+**If catalog validation fails, the last successfully validated listing can be
+used at any age.** The decision's `model_selection.warning` explains the
+refresh failure. Within `model_selection`, `source` identifies how the model
+was chosen and `metadata_source` identifies the catalog that supplied its
+metadata. `validated_at` and `age_seconds` describe that catalog's last
+successful validation. A failed refresh preserves that timestamp. The terminal record collects these warnings in
+`model_selection_warnings`, and the coordinator prints them to stderr.
+Callers must show the warning to the operator alongside the selected model
+and outcome, including when dispatch succeeds. The listing may have missed a
+newer release. A first lookup with no usable history reports missing evidence.
 
 Use one work unit per independently useful deliverable and `depends_on` only
 for actual ordering. Choose quality and effort for the work, and supply

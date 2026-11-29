@@ -63,7 +63,7 @@ _TOP_FIELDS = {
 _UNIT_FIELDS = {
     "id", "capability", "depends_on", "payload", "payload_ref",
     "explicit_target", "native_restrictions", "context_size_estimate",
-    "output_size_estimate", "gemini_model",
+    "output_size_estimate", "gemini_model", "model",
 }
 _QUALITY = {
     "frontier": "frontier", "pro": "frontier", "high": "frontier",
@@ -439,6 +439,11 @@ def main() -> int:
         if repairs:
             response["repairs"] = repairs
         _write(response)
+        for frame in response.get("result") or []:
+            if isinstance(frame, dict) and frame.get("frame_type") == "terminal":
+                for warning in frame.get("model_selection_warnings", []):
+                    if isinstance(warning, str):
+                        print(warning, file=sys.stderr)
         return 0
     except Exception:
         _write({

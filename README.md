@@ -97,8 +97,12 @@ copy, exact source-head readback, patch capture where applicable, and cleanup.
 Document content is bounded in the opaque work-unit payload. Runtime routing
 and provider/carrier selection remain descriptor-owned.
 
-See `plugins/agent-collab/README.md` for the exact coordinator and runtime
-contract.
+To see which model a named reviewer would use, inspect the targeted plan's
+eligible choices and recommendation before dispatch. When catalog validation
+fails, a previous successful listing can be used at any age. Show the operator
+the stale-catalog warning with the selected model, listing age, last validation
+time and reason for the failure, even when the work succeeds.
+[Coordinator and model-selection reference](plugins/agent-collab/README.md#routing-request)
 
 ## Source and generated files
 

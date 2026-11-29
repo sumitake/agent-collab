@@ -43,6 +43,26 @@ class PublicExportSafetyTests(unittest.TestCase):
                 (name, violations),
             )
 
+    def test_only_metadata_reader_variable_names_are_exempt_in_the_runtime_client(self) -> None:
+        module = self._module()
+        client = Path("plugins/agent-collab/runtime_client.py")
+        for provider in ("GOOGLE", "ANTHROPIC", "OPENAI", "XAI"):
+            ordinary_name = f"{provider}_API_KEY"
+            metadata_name = f"AGENT_COLLAB_MODEL_METADATA_{ordinary_name}"
+            cases = (
+                (client, metadata_name, False),
+                (Path("another/runtime_client.py"), metadata_name, True),
+                (client, ordinary_name, True),
+                (client, f"{metadata_name}=synthetic-test-value", True),
+            )
+            for path, literal, should_flag in cases:
+                with self.subTest(path=path, literal=literal):
+                    source = f"binding = {literal!r}\n".encode()
+                    violations = module._content_violations(
+                        source, str(path), renamed_candidate=False, mask_path=path,
+                    )
+                    self.assertEqual(any(v.kind == "credential_material" for v in violations), should_flag)
+
     def test_export_gate_uses_the_shared_manifest_validator(self) -> None:
         path = ROOT / "scripts" / "check-public-export-safety.py"
         spec = importlib.util.spec_from_file_location("direct_export", path)

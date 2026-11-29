@@ -49,9 +49,9 @@ def wire_descriptor() -> tuple[dict[str, object], str]:
 
 
 def synthetic_wire_descriptor() -> tuple[dict[str, object], str]:
-    """Rebuild a canonical schema-12 descriptor from the signed manifest."""
+    """Rebuild a canonical schema-13 descriptor from the signed manifest."""
     descriptor, _ = wire_descriptor()
-    descriptor["schema_version"] = 12
+    descriptor["schema_version"] = 13
     descriptor["logical_action_timeout_modes"] = {
         action: "admitted_progress_inactivity" for action in descriptor["logical_actions"]
     }
@@ -63,7 +63,7 @@ def synthetic_wire_descriptor() -> tuple[dict[str, object], str]:
 
 
 def synthetic_candidate_manifest() -> bytes:
-    """Build a coherent schema-12 candidate manifest from inherited bytes."""
+    """Build a coherent schema-13 candidate manifest from inherited bytes."""
     manifest = json.loads(
         (PLUGIN / "runtime-manifest.json").read_text(encoding="utf-8")
     )
@@ -71,7 +71,7 @@ def synthetic_candidate_manifest() -> bytes:
     manifest["wire_contract"] = descriptor
     manifest["wire_contract_sha256"] = digest
     for artifact in manifest["artifacts"]:
-        artifact["provider_runtime_version"] = "5.1.0"
+        artifact["provider_runtime_version"] = "5.2.0"
         artifact["wire_contract_sha256"] = digest
     return json.dumps(
         manifest, sort_keys=True, separators=(",", ":"),
@@ -96,10 +96,10 @@ class ProtocolFivePublicContractTests(unittest.TestCase):
         self.assertEqual(self.manifest["channel"], "production")
         self.assertEqual(self.client.PROTOCOL_VERSION, 5)
         self.assertEqual(self.client.CONTRACT_VERSION, 4)
-        self.assertEqual(self.client.PROVIDER_RUNTIME_VERSION, "5.1.0")
+        self.assertEqual(self.client.PROVIDER_RUNTIME_VERSION, "5.2.0")
 
     def test_wire_is_routing_only_and_descriptor_derived(self) -> None:
-        # The checked-in signed bundles are the 5.1.0/schema-12 generation.
+        # The checked-in signed bundles are the 5.2.0/schema-13 generation.
         # Keep the synthetic descriptor check as an independent client contract.
         descriptor, digest = synthetic_wire_descriptor()
         snapshot = self.client.validate_wire_descriptor(
@@ -107,7 +107,7 @@ class ProtocolFivePublicContractTests(unittest.TestCase):
         )
         self.assertEqual(snapshot.sha256, digest)
         self.assertEqual(snapshot.logical_actions, LOGICAL_ACTIONS)
-        self.assertEqual(descriptor["schema_version"], 12)
+        self.assertEqual(descriptor["schema_version"], 13)
         self.assertEqual(descriptor["runtime_protocol_version"], 5)
         self.assertEqual(
             set(descriptor),
@@ -134,17 +134,17 @@ class ProtocolFivePublicContractTests(unittest.TestCase):
         ):
             self.assertNotIn(retired, descriptor)
 
-    def test_dual_architecture_artifacts_are_exactly_runtime_5_1_0(self) -> None:
+    def test_dual_architecture_artifacts_are_exactly_runtime_5_2_0(self) -> None:
         artifacts = self.manifest["artifacts"]
         self.assertEqual({item["arch"] for item in artifacts}, {"arm64", "x86_64"})
         self.assertEqual(
-            {item["provider_runtime_version"] for item in artifacts}, {"5.1.0"}
+            {item["provider_runtime_version"] for item in artifacts}, {"5.2.0"}
         )
         self.assertEqual(
             self.client.PROVIDER_RUNTIME_VERSION,
             next(iter({item["provider_runtime_version"] for item in artifacts})),
         )
-        self.assertEqual(self.manifest["wire_contract"]["schema_version"], 12)
+        self.assertEqual(self.manifest["wire_contract"]["schema_version"], 13)
         self.assertIn(
             "logical_action_timeout_modes", self.manifest["wire_contract"]
         )
@@ -186,6 +186,13 @@ class ProtocolFivePublicContractTests(unittest.TestCase):
             require_artifact=True,
         )
         self.assertTrue(parsed)
+
+    def test_published_work_unit_accepts_optional_model_selection(self) -> None:
+        work_unit = self.manifest["wire_contract"]["$defs"]["work_unit"]
+        for key in ("model", "gemini_model"):
+            with self.subTest(key=key):
+                self.assertEqual(work_unit["properties"][key]["type"], "string")
+                self.assertNotIn(key, work_unit["required"])
 
     def test_schema_eleven_descriptor_is_rejected_by_source_candidate_client(self) -> None:
         descriptor = copy.deepcopy(self.manifest["wire_contract"])

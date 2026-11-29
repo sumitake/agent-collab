@@ -119,9 +119,14 @@ the initial wave; reserve a tiebreaker only from spare independent eligible
 reviewers after those seats are filled. If the governing panel requires more
 reviewers than available, keep that unmet requirement visible.
 
-Use one documented routing work unit for each panelist with
-`quality_profile="frontier"` and `effort_class="maximum"`; never name a model
-member. The caller seals and verifies the exact repository head, supplies the
+For each panelist, plan the work unit with its `explicit_target`,
+`quality_profile="frontier"` and `effort_class="maximum"`. Read the eligible
+choices, recommendation and basis in the decision's `model_selection`, and
+resolve any `unmet_preconditions` before dispatch. A Gemini target ordinarily
+needs no `gemini_model` override. A selection stop with `provider_attempted: false`
+preserves the caller's fresh-review allowance when the selection is corrected.
+Include any stale-catalog warning in the result shown to the operator, even
+when the review succeeds. The caller seals and verifies the exact repository head, supplies the
 bounded review prompt as opaque payload, and rechecks that head before using
 the response.
 

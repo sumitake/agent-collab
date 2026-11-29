@@ -11,7 +11,10 @@ refactors that turn shallow modules into deep ones. The aim is testability and
 navigability. This skill is **self-executed by the active primary**: it reads
 the codebase directly and produces its own report. It composes with, and does
 not replace, the routed skills: for an independent cross-family read on the top
-candidates, route them through `architect` afterward.
+candidates, route them through `architect` afterward. For a named reviewer,
+inspect the `explicit_target` plan's `model_selection` and
+`unmet_preconditions` before dispatch. Include any stale-catalog warning from
+that consultation in the report shown to the operator, even on success.
 
 ## Design vocabulary
 

@@ -123,6 +123,13 @@ class ReviewerIndependenceGuidanceTests(unittest.TestCase):
             invocation,
         )
 
+    def test_targeted_review_guidance_exposes_model_discovery(self) -> None:
+        for name in ("architect", "architecture-review", "governance-review", "second-opinion"):
+            with self.subTest(skill=name):
+                skill = (PLUGIN / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("`model_selection`", skill)
+                self.assertIn("`unmet_preconditions`", skill)
+
     def test_candidate_selection_uses_known_observations_then_binds_target(self) -> None:
         normalized = " ".join(self.shared_block.split())
         self.assertIn(
@@ -294,6 +301,8 @@ class ReviewerIndependenceGuidanceTests(unittest.TestCase):
             "availability, or authentication.",
             normalized,
         )
+        for field in ("`source`", "`metadata_source`", "`validated_at`", "`age_seconds`"):
+            self.assertIn(field, invocation)
         self.assertIn("`explicit_target`", invocation)
         self.assertIn(
             "Verify returned response-scoped native evidence before accepting "

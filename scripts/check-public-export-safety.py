@@ -143,6 +143,13 @@ HARMLESS_AUDIT_LITERALS: dict[Path, frozenset[str | bytes]] = {
         | set(INTERNAL_PROMPT_PATTERNS)
         | set(CREDENTIAL_PATTERNS)
     ),
+    # These exact string literals name the signed metadata reader's optional
+    # bindings. Assignments containing a value and general provider bindings
+    # remain subject to the credential scan.
+    Path("plugins/agent-collab/runtime_client.py"): frozenset(
+        f"AGENT_COLLAB_MODEL_METADATA_{provider}_API_KEY"
+        for provider in ("GOOGLE", "ANTHROPIC", "OPENAI", "XAI")
+    ),
     Path("tests/test_no_prohibited_claude_cli_backend.py"): frozenset(
         {
             "command -v codex",
