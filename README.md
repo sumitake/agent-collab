@@ -5,14 +5,11 @@ compatible hosts. The package pairs a routing-only public client with the
 co-packaged direct native runtime. Callers choose logical work; provider output
 remains opaque content for the calling agent to interpret.
 
-**agent-collab** (v7.1.1)
+**agent-collab** (v7.2.0)
 
-Current published release: **7.1.1**. The v7.1.1 closeout is recorded in the
-dated evidence. All 184 release files matched the Claude Code, Codex,
-Antigravity and Grok installations on Apple Silicon and Codex on native
-Intel. Fresh Gemini and OpenCode requests returned their expected fixture
-values through the installed package.
-[Release](https://github.com/sumitake/agent-collab/releases/tag/v7.1.1)
+The 7.2.0 source pairs the public client with provider runtime 5.2.0.
+The dated evidence records publication and host activation for each release.
+[Release history](https://github.com/sumitake/agent-collab/releases)
 · [Dated evidence](docs/architecture/status-and-evidence.md)
 
 The human-first [architecture handbook](docs/architecture/README.md) explains
@@ -22,12 +19,14 @@ machine-operational contract for the repository source. The dated
 records the completed publication and keeps repository, tag, release,
 installation, and readiness claims separate.
 
-## What's new - v7.1.1
+## What's new - v7.2.0
 
-The client uses the full requested inactivity window to receive the runtime's
-final record, including after a valid progress signal. A native timeout can
-now reach the caller during cleanup. Second-opinion guidance includes an
-example wait for reviews that may spend several minutes reasoning quietly.
+Targeted requests show eligible models during planning and select a qualified
+model at dispatch. If catalog validation fails, the caller and operator see
+which previously validated data was used, its age, and the outcome. The
+`red-team` skill reviews the controls in supplied code and their regression
+coverage. OpenCode and Grok now report a rejected native prompt as a failed
+attempt even when the CLI exits successfully.
 
 ## What ships
 
@@ -118,18 +117,18 @@ size-branded source or generated skill surface is supported.
 ## Runtime trust boundary
 
 The canonical workspace build owns the final binary and generated manifest.
-The 7.1.1 package carries:
+The 7.2.0 package carries the following runtime contract.
 
 - manifest schema 4;
 - runtime protocol 5;
 - native manifest contract 4;
-- provider runtime version `5.1.0`;
+- provider runtime version `5.2.0`;
 - one top-level closed `wire_contract` plus canonical
   `wire_contract_sha256`, bound into each artifact record; and
-- wire schema 12 with 12 logical actions and per-action timeout modes.
+- wire schema 13 with 12 logical actions and per-action timeout modes.
 
-Both macOS architectures carry the imported signed and notarized 5.1.0
-artifact set. Wire schema 12 is unchanged.
+Wire schema 13 adds optional work-unit model selection. Each macOS architecture
+has its own signed runtime artifact.
 
 Production provider work uses admitted progress inactivity so active work is
 not killed by a strict elapsed timer. Homogeneous `total_deadline` requests

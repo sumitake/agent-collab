@@ -1,16 +1,15 @@
 # agent-collab 7
 
 `agent-collab` is one collaboration package with a routing-only public request
-boundary and one co-packaged native runtime. Public callers choose logical work;
-they never choose a provider transport, model, binary, socket, lane, or
-lifecycle command. Provider final content is opaque to the runtime and is
+boundary and one co-packaged native runtime. Public callers choose logical work and can select an eligible model
+from a targeted plan. The native runtime owns transport and launch. Provider final content is opaque to the runtime and is
 interpreted by the calling agent with ordinary reasoning.
 
-Package version: **7.1.1**
+Package version: **7.2.0**
 
-This package targets signed and notarized provider runtime `5.1.0` for macOS
+This package targets signed and notarized provider runtime `5.2.0` for macOS
 arm64 and x86_64, with manifest schema 4, runtime protocol 5, native contract 4,
-and wire schema 12. The descriptor admits 12 logical actions and eight logical
+and wire schema 13. The descriptor admits 12 logical actions and eight logical
 agents. The public coordinator is a bounded routing-only shim.
 Provider-authored schema, verdict, findings, receipt, telemetry, and
 terminal-wrapper fields are not content-availability gates. Every bounded
@@ -335,8 +334,8 @@ review.repository
 
 ## Direct runtime boundary
 
-The package source targets one schema-4 manifest with wire schema 12, runtime
-protocol 5, native contract 4, and provider runtime `5.1.0`. The final manifest binds the
+The package source targets one schema-4 manifest with wire schema 13, runtime
+protocol 5, native contract 4, and provider runtime `5.2.0`. The final manifest binds the
 canonical wire digest and one signed/notarized standalone bundle for each
 supported macOS architecture (`arm64` and `x86_64`).
 
