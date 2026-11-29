@@ -1,6 +1,6 @@
 ---
 name: architecture-review
-version: 7.1.1
+version: 7.2.0
 description: Self-executed sweep of a codebase for module-deepening opportunities — shallow interfaces, scattered locality, untestable seams — presented as a visual report the user picks a candidate from, then explored interactively. Unlike `architect` (routed consultation) and `code-review` (diff review), this skill is run by the active primary on the whole codebase. Use when the user says "architecture review," "find deepening opportunities," "where is this codebase getting muddy," "improve the architecture," or "/agent-collab:architecture-review." Also offer this proactively when repeated friction in a working session traces to shallow modules — bouncing between many files to follow one concept, or tests that cannot reach behavior through the current interfaces.
 ---
 
@@ -11,7 +11,10 @@ refactors that turn shallow modules into deep ones. The aim is testability and
 navigability. This skill is **self-executed by the active primary**: it reads
 the codebase directly and produces its own report. It composes with, and does
 not replace, the routed skills: for an independent cross-family read on the top
-candidates, route them through `architect` afterward.
+candidates, route them through `architect` afterward. For a named reviewer,
+inspect the `explicit_target` plan's `model_selection` and
+`unmet_preconditions` before dispatch. Include any stale-catalog warning from
+that consultation in the report shown to the operator, even on success.
 
 ## Design vocabulary
 

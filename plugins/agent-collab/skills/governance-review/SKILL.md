@@ -1,6 +1,6 @@
 ---
 name: governance-review
-version: 7.1.1
+version: 7.2.0
 description: Use when the operator says "governance review," "high-stakes review," "authoritative verdict," or "tiebreaker." Also offer this when reviewer-family independence and an exact repository-grounded verdict must be enforced.
 ---
 
@@ -13,7 +13,7 @@ When a completed or terminated read-only review or governance attempt definitive
 
 # Independent governance review
 
-Use only `governance.repository`. When targeting Gemini, supply the currently qualified frontier selection in `gemini_model` as described in the package README. The caller creates one bounded work unit for
+Use only `governance.repository`. The caller creates one bounded work unit for
 the immutable review scope and runs it from the canonical repository at the
 exact expected source head. Do not send a provider route/action pair or
 reconstruct a provider command.
@@ -24,8 +24,14 @@ Independence follows Public repository governance. Select a reviewer distinct fr
 independent approval are different stages. Provider-free planning reports
 route eligibility, not model identity. Currently known configuration may
 identify a candidate; bind that reviewer with `explicit_target` through
-planning and live dispatch. Independent approval requires response-scoped
-native evidence correlated to the returned response.
+planning and live dispatch. In a targeted plan, read `model_selection` for
+eligible choices, the recommendation and its basis. Resolve any
+`unmet_preconditions` before dispatch. Gemini can select a qualified model
+automatically. When a model-selection stop reports `provider_attempted: false`,
+correcting it preserves the caller's fresh-review allowance. Show the operator
+any stale-catalog warning alongside the verdict, including on a successful
+review. Independent approval requires response-scoped native evidence
+correlated to the returned response.
 
 Before dispatch, record observed lineage and source for the active primary, then select a reviewer whose currently known lineage differs from the primary. Honor an operator-named provider; a
 specifically selected ineligible or same-family agent is not silently replaced.

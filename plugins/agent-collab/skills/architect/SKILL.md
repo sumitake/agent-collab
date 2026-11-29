@@ -1,6 +1,6 @@
 ---
 name: architect
-version: 7.1.1
+version: 7.2.0
 description: Request read-only architecture consultation for codebase analysis, system design, implementation planning, decomposition, or long-horizon strategy. Use when the user says "ask the architect," "have Grok design this," "architecture consultation," "plan this implementation," or "/agent-collab:architect." Also offer this before a substantial multi-system implementation where an additional architecture pass can reduce rework.
 ---
 
@@ -23,7 +23,11 @@ Resolve the plugin root, read `<plugin-root>/README.md`, and submit one bounded
 work unit through the routing runtime. Set `explicit_target` only when the user
 explicitly names one. Do not construct provider commands or transport actions.
 Use `quality_profile="frontier"` and `effort_class="maximum"` for substantial
-architecture work; these choose desired quality and depth, never a model ID.
+architecture work. A targeted plan exposes eligible models, the recommendation
+and its basis in the decision's `model_selection`. Check `unmet_preconditions`
+before dispatch. Gemini selects automatically when it has a unique qualified
+choice. Include any stale-catalog warning with the advice shown to the operator,
+even when the consultation succeeds.
 
 Ask for the recommended architecture, invariants and threat boundaries,
 dependency-ordered implementation units, verification plan, and unresolved

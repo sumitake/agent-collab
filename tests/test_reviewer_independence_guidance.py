@@ -123,6 +123,24 @@ class ReviewerIndependenceGuidanceTests(unittest.TestCase):
             invocation,
         )
 
+    def test_red_team_dispatches_a_read_only_source_review(self) -> None:
+        skill = (PLUGIN / "skills" / "red-team" / "SKILL.md").read_text(encoding="utf-8")
+        procedure = skill.split("## Procedure", 1)[1]
+        self.assertIn("`review.repository`", procedure)
+        prompt = " ".join(
+            line.strip()[2:] for line in procedure.splitlines() if line.strip().startswith("> ")
+        )
+        self.assertIn("read-only review of the supplied source and tests", prompt)
+        self.assertIn("safe regression assertion using local fixtures", prompt)
+        self.assertIn("within the supplied artifacts", prompt)
+
+    def test_targeted_review_guidance_exposes_model_discovery(self) -> None:
+        for name in ("architect", "architecture-review", "governance-review", "red-team", "second-opinion"):
+            with self.subTest(skill=name):
+                skill = (PLUGIN / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn("`model_selection`", skill)
+                self.assertIn("`unmet_preconditions`", skill)
+
     def test_candidate_selection_uses_known_observations_then_binds_target(self) -> None:
         normalized = " ".join(self.shared_block.split())
         self.assertIn(
@@ -294,6 +312,8 @@ class ReviewerIndependenceGuidanceTests(unittest.TestCase):
             "availability, or authentication.",
             normalized,
         )
+        for field in ("`source`", "`metadata_source`", "`validated_at`", "`age_seconds`"):
+            self.assertIn(field, invocation)
         self.assertIn("`explicit_target`", invocation)
         self.assertIn(
             "Verify returned response-scoped native evidence before accepting "

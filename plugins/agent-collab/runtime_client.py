@@ -34,7 +34,7 @@ MANIFEST_NAME = "runtime-manifest.json"
 MANIFEST_SCHEMA_VERSION = 4
 PROTOCOL_VERSION = 5
 CONTRACT_VERSION = 4
-PROVIDER_RUNTIME_VERSION = "5.1.0"
+PROVIDER_RUNTIME_VERSION = "5.2.0"
 MAX_MANIFEST_BYTES = 1024 * 1024
 MAX_REQUEST_BYTES = 48 * 1024 * 1024
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -331,7 +331,7 @@ def validate_wire_descriptor(
         raise ValueError("wire descriptor is not canonical JSON") from exc
     if hashlib.sha256(encoded).hexdigest() != expected_sha256:
         raise ValueError("wire descriptor digest does not match")
-    if not _exact_int(descriptor["schema_version"], 12):
+    if not _exact_int(descriptor["schema_version"], 13):
         raise ValueError("wire descriptor schema version is unsupported")
     if not _exact_int(descriptor["runtime_protocol_version"], PROTOCOL_VERSION):
         raise ValueError("wire descriptor runtime protocol is unsupported")
@@ -863,6 +863,17 @@ def _scrubbed_env(tmpdir: Path) -> dict[str, str]:
         value = os.environ.get(name)
         if value:
             env[name] = value
+    # These optional bindings belong only to the signed catalog reader. Native
+    # inference processes use a separate credential-filtered environment.
+    for name in (
+        "AGENT_COLLAB_MODEL_METADATA_FIRST_PARTY_ONLY",
+        "AGENT_COLLAB_MODEL_METADATA_GOOGLE_API_KEY",
+        "AGENT_COLLAB_MODEL_METADATA_ANTHROPIC_API_KEY",
+        "AGENT_COLLAB_MODEL_METADATA_OPENAI_API_KEY",
+        "AGENT_COLLAB_MODEL_METADATA_XAI_API_KEY",
+    ):
+        if os.environ.get(name):
+            env[name] = os.environ[name]
     return env
 
 

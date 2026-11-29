@@ -147,7 +147,7 @@ def _candidate_runtime_manifest(plugin: Path) -> None:
     path = plugin / "runtime-manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
     wire = manifest["wire_contract"]
-    wire["schema_version"] = 12
+    wire["schema_version"] = 13
     wire["logical_action_timeout_modes"] = {
         action: "total_deadline" for action in wire["logical_actions"]
     }
@@ -157,7 +157,7 @@ def _candidate_runtime_manifest(plugin: Path) -> None:
     ).encode("utf-8")
     manifest["wire_contract_sha256"] = hashlib.sha256(encoded).hexdigest()
     for artifact in manifest["artifacts"]:
-        artifact["provider_runtime_version"] = "5.1.0"
+        artifact["provider_runtime_version"] = "5.2.0"
         artifact["wire_contract_sha256"] = manifest["wire_contract_sha256"]
     _write_json(path, manifest)
 

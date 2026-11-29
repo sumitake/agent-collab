@@ -65,9 +65,10 @@ INTERNAL_PROMPT_PATTERNS = (
     "private_prompt",
     "governance_prompt_template",
 )
+BEARER_AUTHORIZATION = "Authorization: Bearer"
 CREDENTIAL_PATTERNS = (
     "aws_secret_access_key",
-    "authorization: bearer",
+    BEARER_AUTHORIZATION,
     "-----begin private key-----",
     "xai_api_key",
     "openai_api_key",
@@ -135,6 +136,10 @@ RUNTIME_BUNDLE_RELS = frozenset(
     Path("plugins/agent-collab") / path
     for path in runtime_client.SUPPORTED_ARTIFACT_PATHS.values()
 )
+METADATA_READER_BINDINGS = frozenset(
+    f"AGENT_COLLAB_MODEL_METADATA_{provider}_API_KEY"
+    for provider in ("GOOGLE", "ANTHROPIC", "OPENAI", "XAI")
+)
 HARMLESS_AUDIT_LITERALS: dict[Path, frozenset[str | bytes]] = {
     Path("scripts/check-public-export-safety.py"): frozenset(
         EXECUTOR_SOURCES
@@ -143,6 +148,10 @@ HARMLESS_AUDIT_LITERALS: dict[Path, frozenset[str | bytes]] = {
         | set(INTERNAL_PROMPT_PATTERNS)
         | set(CREDENTIAL_PATTERNS)
     ),
+    # These exact string literals name the signed metadata reader's optional
+    # bindings. Assignments containing a value and general provider bindings
+    # remain subject to the credential scan.
+    Path("plugins/agent-collab/runtime_client.py"): METADATA_READER_BINDINGS,
     Path("tests/test_no_prohibited_claude_cli_backend.py"): frozenset(
         {
             "command -v codex",
@@ -212,6 +221,16 @@ def _bytes_contains(data: bytes, pattern: str) -> bool:
 
 
 def _mask_harmless_audit_literals(data: bytes, relative: Path | None) -> bytes:
+    if relative and relative.name == runtime_bundle.ENTRYPOINT_NAME and relative.parent in RUNTIME_BUNDLE_RELS:
+        # The compiled header template ends before the runtime-supplied credential.
+        return data.replace(BEARER_AUTHORIZATION.encode("ascii") + b" \x00", b"\x00")
+    if relative == Path("plugins/agent-collab/README.md"):
+        # Only complete name-only bullets are public configuration documentation.
+        bullets = {f"- `{name}`".encode("ascii") for name in METADATA_READER_BINDINGS}
+        return b"\n".join(
+            b"" if line.removesuffix(b"\r") in bullets else line
+            for line in data.split(b"\n")
+        )
     allowed = HARMLESS_AUDIT_LITERALS.get(relative) if relative is not None else None
     if not allowed:
         return data

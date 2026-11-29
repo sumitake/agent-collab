@@ -28,7 +28,7 @@ def _load():
 
 def _descriptor() -> tuple[dict[str, object], str]:
     descriptor = {
-        "schema_version": 12,
+        "schema_version": 13,
         "runtime_protocol_version": 5,
         "routing_source_sha256": "a" * 64,
         "logical_actions": [f"action-{index}" for index in range(12)],

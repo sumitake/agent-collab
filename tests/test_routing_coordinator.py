@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -62,6 +63,38 @@ class RoutingOnlyCoordinatorTests(unittest.TestCase):
         self.assertEqual(written[0]["result"], records)
         self.assertNotIn("verdict", written[0])
         self.assertNotIn("execution_receipt", written[0])
+
+    def test_successful_cli_result_preserves_content_and_prints_stale_warning(self) -> None:
+        warning = "Stale model catalog: fixture source, last validated 400 days ago, refresh timed out."
+        frames = [
+            {"frame_type": "content", "content": "Completed review"},
+            {"frame_type": "terminal", "model_selection_warnings": [warning]},
+        ]
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            script = root / "coordinator.py"
+            shutil.copyfile(COORDINATOR, script)
+            (root / "frames.json").write_text(json.dumps(frames), encoding="utf-8")
+            (root / "runtime_client.py").write_text(
+                "from dataclasses import dataclass\n"
+                "import json\n"
+                "from pathlib import Path\n"
+                "@dataclass\n"
+                "class Result:\n"
+                "    status: str\n"
+                "    result: list\n"
+                "def invoke(*, envelope):\n"
+                "    data = Path(__file__).with_name('frames.json').read_text()\n"
+                "    return Result('ok', json.loads(data))\n",
+                encoding="utf-8",
+            )
+            completed = subprocess.run(
+                [sys.executable, str(script)], input='{"request_id":"stale-warning"}',
+                capture_output=True, text=True, timeout=10, check=True,
+            )
+
+        self.assertEqual(json.loads(completed.stdout), {"status": "ok", "result": frames})
+        self.assertEqual(completed.stderr.splitlines(), [warning])
 
     def test_duplicate_keys_and_non_object_roots_fail_before_runtime(self) -> None:
         with self.assertRaisesRegex(ValueError, "duplicate"):

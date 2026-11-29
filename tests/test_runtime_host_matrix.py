@@ -36,11 +36,11 @@ class RuntimeHostMatrixTests(unittest.TestCase):
         )
 
     def _matrix(self) -> dict[str, object]:
-        # Selector tests use the signed schema-12 manifest as the base and
+        # Selector tests use the signed schema-13 manifest as the base and
         # keep a local digest rewrite only for the synthesized dual-arch copy.
         manifest = deepcopy(self.base)
         descriptor = manifest["wire_contract"]
-        descriptor["schema_version"] = 12
+        descriptor["schema_version"] = 13
         descriptor["logical_action_timeout_modes"] = {
             action: "total_deadline" for action in descriptor["logical_actions"]
         }

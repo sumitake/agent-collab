@@ -27,9 +27,9 @@ The provider-free report distinguishes active, installed, and cached legacy
 observations. Active retired packages block direct routing. Cache-only residue
 does not become an executable route.
 
-The staged 7.0.9 package includes signed and notarized runtime `5.0.12` for
+The 7.2.0 package targets signed and notarized runtime `5.2.0` for
 macOS arm64 and x86_64, with manifest schema 4, runtime protocol 5, native
-contract 4, and descriptor schema 12. Publication and installation evidence
+contract 4, and descriptor schema 13. Publication and installation evidence
 for the staged package will be recorded separately in the repository README
 and architecture handbook after those gates complete. The generated manifest
 carries one top-level `wire_contract` and `wire_contract_sha256`. A mixed unit
