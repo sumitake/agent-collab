@@ -63,6 +63,29 @@ class PublicExportSafetyTests(unittest.TestCase):
                     )
                     self.assertEqual(any(v.kind == "credential_material" for v in violations), should_flag)
 
+    def test_readme_allows_only_complete_metadata_binding_bullets(self) -> None:
+        module = self._module()
+        readme = Path("plugins/agent-collab/README.md")
+        published = (ROOT / readme).read_bytes()
+
+        def flagged(data: bytes, path: Path = readme) -> bool:
+            violations = module._content_violations(
+                data, str(path), renamed_candidate=False, mask_path=path
+            )
+            return any(v.kind == "credential_material" for v in violations)
+
+        self.assertFalse(flagged(published))
+        for name in module.METADATA_READER_BINDINGS:
+            with self.subTest(name=name):
+                bullet = f"- `{name}`".encode()
+                self.assertIn(bullet, published.splitlines())
+                self.assertTrue(flagged(bullet, Path("other/README.md")))
+                self.assertTrue(flagged(bullet + b" = synthetic-test-value"))
+                self.assertTrue(flagged(f"- `{name}=synthetic-test-value`".encode()))
+
+        unrelated_marker = module.CREDENTIAL_PATTERNS[0].encode()
+        self.assertTrue(flagged(published + b"\n" + unrelated_marker + b"=synthetic-test-value"))
+
     def test_export_gate_uses_the_shared_manifest_validator(self) -> None:
         path = ROOT / "scripts" / "check-public-export-safety.py"
         spec = importlib.util.spec_from_file_location("direct_export", path)

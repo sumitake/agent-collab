@@ -256,6 +256,16 @@ to use only the provider's own evidence. The decision records the source
 of its recommendation. Independent review still requires model evidence from the
 returned response.
 
+To enable authenticated first-party catalog lookups, have the host's approved
+secret manager supply the appropriate optional binding in the coordinator's
+environment. The signed catalog reader uses it for model metadata only.
+Keep credential values in the host's secret manager.
+
+- `AGENT_COLLAB_MODEL_METADATA_GOOGLE_API_KEY`
+- `AGENT_COLLAB_MODEL_METADATA_ANTHROPIC_API_KEY`
+- `AGENT_COLLAB_MODEL_METADATA_OPENAI_API_KEY`
+- `AGENT_COLLAB_MODEL_METADATA_XAI_API_KEY`
+
 To save a choice for a role, use `~/.agent-collab/model-selection.json` on the
 host. Key each selection by logical agent and the part of the capability before
 the dot. An explicit work-unit choice takes precedence. This example sets a host preference.
@@ -263,6 +273,16 @@ the dot. An explicit work-unit choice takes precedence. This example sets a host
 ```json
 {"require_stable":true,"selections":{"gemini":{"architecture":"<catalog ID or exact label>"}}}
 ```
+
+By default the runtime applies supported model selections. To compare a
+recommendation with a native default, add `"record_only":["codex","claude","grok"]`
+to the host settings, listing only the agents you want to compare. For ordinary
+work, comparison leaves the launch model and effort unset. Protected work
+stops before sending a prompt if the default is unknown or differs from the
+selection. On a match, Codex and Grok verify the native thread or session
+before the prompt. Protected Claude comparison reports
+`record_only_default_unverifiable` because its print entry point cannot verify
+the model before a turn.
 
 **If catalog validation fails, the last successfully validated listing can be
 used at any age.** The decision's `model_selection.warning` explains the
