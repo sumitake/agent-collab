@@ -32,6 +32,10 @@ organizes that inventory by user outcome.
 | Evaluation and writing quality | `eval-engineer`, `prompt-regression-tester`, `hallucination-investigator`, `ai-writing-auditor` | Evaluate model-backed behavior, prompt drift, factual failure, or prose quality. |
 | Engineering process | `decision-map`, `prototype`, `architecture-review` | Create decision tickets, answer one design question with a throwaway prototype, or sweep module boundaries. |
 
+Use `red-team` for a read-only assessment of a security control in supplied
+source and tests. Findings cite the code and propose a mitigation or a safe
+regression assertion.
+
 ## Execution shapes
 
 ### Managed synchronous routes

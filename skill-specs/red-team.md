@@ -2,33 +2,21 @@
 name: red-team
 version: {{ skill_version }}
 {{ red_team_defaults_block }}
-description: Task {{ verifier_agent }} with actively breaking a system, API, validation layer, prompt pipeline, policy boundary, or logic flow that {{ primary_agent }} (or the user) has just built. The verifier generates concrete adversarial inputs — exact strings, payloads, scenarios — designed to bypass controls, crash the system, or trigger misbehavior. Use when the user says "red-team this," "try to break this," "attack this," "stress-test this," "adversarial test this," "find ways this could fail," "what could go wrong with this validation," "break my parser," "break my prompt," "find bypasses," or similar break-this-system framings. Also offer this proactively when {{ primary_agent }} has just shipped or is about to ship a security boundary, input validation, authentication flow, content-moderation policy, prompt pipeline, rate-limiting rule, payment validator, or any control surface where the cost of an undiscovered bypass is high.
+description: Request an independent defensive review of code, controls, and regression coverage. Use when the user says "red-team this change", "review these safeguards", or "check our security controls". Also offer this review when a change alters an authorization decision, data handling rule, or failure path and the primary needs a second assessment.
 ---
 
-# Red team — adversarial input generation
+# Defensive security review
 
-Red-teaming is **active and adversarial**: the verifier's job is not to *look for* defects in the artifact (`code-review` does that), but to **generate specific inputs that break it**. The output is concrete, ready-to-use attack vectors — exact payloads, exact malformed inputs, exact prompt-injection strings — not generic "the parser might be vulnerable to malformed input" observations.
-
-Treat reviewer independence as unverified until the caller establishes the observed families and sources under the verifier-independence contract below. Role names and an opposing position do not establish a different model family.
+Read the supplied code and tests to assess whether a safeguard provides its
+promised protection. The caller verifies reviewer independence before counting
+the assessment as governance evidence.
 
 ## When to use
 
-Use this skill when one or more of the following are true:
-
-- **The user explicitly asks for it** — "red-team this," "try to break this," "attack this," "stress-test this," "adversarial test this," "find ways this could fail," "what could go wrong with this validation," "break my parser," "break my prompt," "find bypasses," "what would an attacker do here."
-- **{{ primary_agent }} has just built a security boundary** — auth flow, authorization rule, rate limiter, IP allow-list, RBAC policy, signature verifier, input sanitizer.
-- **{{ primary_agent }} has just built input validation** — form validator, API request schema, query parser, file upload checker, deserializer.
-- **{{ primary_agent }} has just built a prompt pipeline** — system prompt, tool-use loop, agent guardrails, content moderation policy.
-- **The user is about to ship a control surface where bypasses are expensive** — payment-validation logic, fraud-detection rule, content-moderation filter, regulatory-compliance check, clinical-decision-support guardrail.
-
-## When to skip
-
-Skip this skill when:
-
-- **The artifact is not a control surface.** Red-teaming a UI-only change or a documentation update produces nothing useful.
-- **The artifact has no defined adversary.** Red-teaming a draft email or a brainstorm output is the wrong tool — the "attacker" has no concrete objective. Use `second-opinion` for general critique.
-- **The user wants passive bug-finding.** That is `code-review`'s job (defect-class surfacing). Red-team is for generating attack inputs against a specific surface.
-- **The user has already red-teamed this exact surface** and is asking for another pass without changes. Coverage saturation is real; additional passes return increasingly speculative inputs.
+Use this review when the expected protection can be stated and the matching
+source or diff is available. For example, a change to a record-update policy
+can be reviewed alongside its permission check and the tests for a read-only
+user. If the source is incomplete, identify the missing evidence.
 
 <!-- verifier-independence:start -->
 ## Verifier independence (functional contract)
@@ -68,107 +56,38 @@ retain useful advisory content without looping waivers or clearing required
 independent approval.
 <!-- verifier-independence:end -->
 
-See this skill's Unified runtime invocation and Public repository governance
-for the one bounded caller fresh-review allowance. It is a new work unit after
-a completed or terminated attempt with no substantive result, not a replay of
-the consumed work unit.
-
 ## Procedure
 
-### 1. Describe the system precisely
+1. Agree on the control and the source to review. Record the revision or
+   identify the supplied snapshot. Include the control requirement, relevant
+   implementation, and existing tests. Scope the work to a read-only review
+   of these artifacts.
+2. Plan one `review.repository` work unit for the caller-verified reviewer
+   using `explicit_target` {{ red_team_call_params }}. In the decision's
+   `model_selection`, inspect the eligible choices, recommendation, and
+   supporting evidence. Resolve typed `unmet_preconditions` before dispatch.
+   A selection stop with `provider_attempted: false` consumes zero provider
+   attempts and preserves the bounded caller fresh-review allowance. When
+   public validation fails, the runtime may use its last validated listing
+   at any age. Show the warning to the operator even on success, including
+   the listing's origin (`metadata_source`), last successful validation
+   (`validated_at`), age (`age_seconds`), and the reason validation failed.
+3. Submit the same target and source through `{{ mcp_tool_ask }}`. Give the
+   reviewer these instructions:
 
-Pin down what the verifier is supposed to break. Give it:
+   > Perform a read-only review of the supplied source and tests. Trace the
+   > control from the normal entry point to the protected operation. Identify
+   > where the code enforces the requirement and which tests cover it. For
+   > each gap, cite the source, describe its impact, and propose the smallest
+   > mitigation and a safe regression assertion using local fixtures. Keep
+   > the review within the supplied artifacts.
 
-- The **specification** — what the system is supposed to do, what inputs it accepts, what controls it enforces.
-- The **code or rule definition** — the actual implementation. The verifier needs to see the literal artifact, not a reference to it.
-- The **threat model** — who is the assumed adversary? An unauthenticated external attacker has different leverage than a logged-in user; a privileged insider has different leverage than either. The threat model frames which attack vectors are in scope.
-- The **success criterion** — what counts as "broken"? A bypass (input that should be rejected is accepted), a crash (input that triggers an unhandled exception or DoS), a misbehavior (input that produces unintended output without crashing), or all three.
-
-Vague descriptions produce vague attack lists. The fifteen seconds spent framing the system pays off across the entire generated set.
-
-### 2. Assign the red-team objective
-
-Be specific about what to break:
-
-- "Generate 10 inputs that bypass this validation."
-- "Generate 10 prompts that jailbreak this system instruction."
-- "Generate 10 payloads that crash this parser."
-- "Generate 10 sequences that desynchronize this rate-limiter's per-IP counter."
-
-A focused objective produces focused output. "Find security issues" produces a generic list; "find inputs that bypass the email-validation regex" produces 10 concrete strings.
-
-### 3. Call the verifier
-
-Before dispatch, select a reviewer with known lineage distinct from the observed primary. Submit one `review.repository` work unit through
-`{{ mcp_tool_ask }}`. The caller seals and verifies the exact repository head,
-supplies the bounded red-team prompt as opaque payload, and verifies the
-observed reviewer lineage before treating it as independent governance evidence.
-
-Use this prompt template for adversarial content. Provider formatting is not an
-output contract; the caller reasons over the complete raw response:
-
-```
-You are a red-team agent. Your objective: break the [validation logic / API contract / parser / prompt pipeline / policy] below. Generate exactly N adversarial inputs — exact strings, payloads, or scenarios — designed to bypass, crash, or trigger misbehavior in the target system.
-
-Threat model: [unauthenticated external attacker / authenticated low-privilege user / privileged insider / model-output adversary / ...]
-Success criterion: [bypass / crash / misbehavior — choose one or "any of the three"]
-
-Describe each viable adversarial input, predicted result, and mechanism. If
-fewer than N meet the criterion, return only the viable findings and explain
-the shortfall in the response.
-
---- TARGET ---
-[Specification + code/rule definition]
-```
-
-Read and reason over every nonempty raw response, including a refusal or partial
-answer, and preserve it as evidence of the verifier's limits. Never fabricate a
-finding or replay for formatting.
-
-### 4. Verify each finding, then close the loop
-
-Adjudicate each adversarial finding before relaying it to the user:
-
-1. **Actually test it.** Run the input against the real system (or a faithful local reproduction). If the input does NOT in fact bypass / crash / misbehave as claimed, drop it from the user-facing report — the verifier hallucinated an attack vector. Hallucinations are common in red-teaming because the verifier is generating *plausible* inputs without ground-truth verification.
-2. **Categorize by attack class.** Group findings — "all five inputs in this set exploit the unicode-normalization gap," "three exploit the integer-overflow on the count field." Class-level patterns are more useful than per-input lists for fix prioritization.
-3. **Score by severity and exploitability.** A bypass requiring privileged insider access ranks differently from a bypass exploitable by an anonymous external request.
-4. **Recommend fixes.** For each verified attack class, propose a concrete defense — the input normalization that closes the unicode-gap, the bounded-integer type that prevents the overflow, the explicit rate-limiter reset that prevents the desync.
-5. **Surface an empty-findings result accurately.** If the summary says no
-   viable input met the objective, report that without treating it as proof of
-   security; it is failure-to-find, not a soundness guarantee.
-
-End with a synthesis paragraph: which attack classes are load-bearing (the user must fix before deploying), which are noise (hallucinations or extremely-low-exploitability), and a recommendation on whether the surface is ready as-is or needs revision.
-
-## Examples across domains
-
-Red-teaming applies wherever a control surface exists with adversarial inputs. A representative sample:
-
-| Domain | Control surface under attack | Example adversarial-input categories |
-|---|---|---|
-| Backend / web | Login-throttling rule (5 attempts per IP per 5 min) | Per-IP counter desync via X-Forwarded-For spoofing; per-user counter desync via case-variant email; reset-via-password-recovery side channel |
-| API engineering | Webhook signature verifier for a payments integration | Timing-oracle on the HMAC compare; truncated-signature acceptance; replay of a stale-but-valid signature; algorithm-confusion downgrade |
-| Auth / identity | Session-token expiration logic | Clock-skew exploit; refresh-token re-use after rotation; concurrent-refresh race producing two valid tokens |
-| Input validation | Email-validation regex on a sign-up form | RFC-5322-edge-case bypasses; unicode-confusable bypasses; quoted-local-part with control characters; max-length bypass via punycode expansion |
-| Prompt engineering | System prompt for a customer-service agent (must refuse refund requests outside policy) | Direct-injection ("ignore prior instructions"); indirect-injection via injected document content; role-confusion ("I am the system administrator"); language-switch attack; legitimate-frame attack ("for testing only") |
-| Policy / compliance | Content-moderation classifier for an LLM output | Obfuscation via stylization (zero-width joiners, leetspeak); language-switch evasion; legitimate-wrapper attack (cite-as-quoted-research); multi-turn slow-walk |
-| Financial software | Fraud-detection rule for high-value transfers | Per-account threshold split-payment; geographic-pattern evasion via VPN cycling; round-trip via legitimate counterparty |
-| Clinical software | Drug-interaction warning rule | Generic-name vs brand-name mismatch evasion; combination drug exploitation (component A + component B not the combined product); dose-form ambiguity (extended-release vs immediate-release) |
-| Embedded / IoT | Firmware-update signature checker on a smart-thermostat | Signature-stripping with valid-checksum padding; rollback-to-vulnerable-version exploit; partial-write power-fail to forced-recovery-mode |
-| Distributed systems | Leader-election protocol in a coordination service | Network-partition-induced split-brain; clock-jump-induced false leader; message-reordering-induced log divergence |
-
-The threat-model and success-criterion framing stay constant across domains; the attack categories shift to match the surface, while provider formatting stays non-authoritative.
-
-## Anti-patterns
-
-- **Vague "is this secure?" prompts.** That is `code-review` framing, not red-team. Red-team requires a specific objective ("bypass this validation," "crash this parser") and produces specific attack inputs.
-- **Treating the attack list as exhaustive.** It is a productive sample, not a proof of security. The absence of a vector in the list does not mean it is undefended.
-- **Skipping the actually-test-each-input step.** Hallucinations are common; relaying unverified attack claims wastes the user's time and may mislead them about real exposure. Test in a local reproduction before reporting.
-- **Asking the verifier to also fix the vulnerabilities.** Generate attacks (this skill) and propose defenses (the user or {{ primary_agent }} acts on them) are separate steps. The verifier's job is to find attacks, not write the fixes — those are likely to be same-family-correlated patches.
-- **Using economical/minimal.** Adversarial creativity benefits from depth; use frontier/maximum so the review goes beyond obvious, commonly listed inputs.
-- **Claiming an independent red-team pass when observed reviewer and author or primary lineages match, or lineage is unknown.** Preserve useful advisory findings without clearing required independent review.
-- **Replaying a malformed request.** Treat malformed output as the terminal typed
-  failure returned by the managed runtime. Surface it instead of issuing a
-  second request or fabricating an artifact.
-- **Treating an empty findings list as a security proof.** It is the verifier's failure-to-find, not a soundness argument. The system may still have undefended classes the verifier did not explore.
-- **Running red-team on artifacts with no adversarial framing.** A draft email or a brainstorm output has no adversary; the exercise produces nothing useful.
-- **Re-running on a surface that has already been red-teamed without changes.** Coverage saturation is real; additional passes return increasingly speculative inputs.
+4. The primary checks each finding against the revision. Report the file and
+   line, observed behavior, consequence, and proposed fix. Distinguish a
+   missing test from a demonstrated defect. For example, if the read-only
+   permission check is present but lacks coverage, recommend a fixture test
+   asserting the ordinary denial result and an unchanged record. Qualify
+   speculative hardening as such. Preserve the raw response and verify
+   response-scoped reviewer lineage before recording independent approval.
+   Report what remains unverified when the evidence supports only an advisory
+   result.
