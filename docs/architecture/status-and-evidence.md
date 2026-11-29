@@ -17,7 +17,54 @@ runtime. Each has a different evidence source.
 | Runtime readiness | Provider-free evidence that the selected package and managed boundary are callable for the reported contracts. | A guarantee that provider authentication, quota, or a future request will succeed. |
 | Invocation result | The typed outcome of one bounded request. | General availability, permission to retry with wider authority, or merge approval. |
 
-## Current snapshot — v7.1.1
+## Current snapshot — v7.2.0
+
+The signed annotated v7.2.0 tag object `a691d2197d2433f637665aefb86b88248638a8c1` identifies public commit `b3515f51352fb52c7305a98a005071aa6cacde79`.
+GitHub published the release at 2026-11-29T06:44:32Z. The archive, checksum
+and SPDX document matched an independent rebuild from the tag. The downloaded
+archive also matched the package used for staged qualification.
+[`v7.2.0` release](https://github.com/sumitake/agent-collab/releases/tag/v7.2.0)
+· [Distribution review](https://github.com/sumitake/agent-collab/pull/252)
+
+| Asset | SHA-256 |
+| --- | --- |
+| `agent-collab-v7.2.0.spdx.json` | `04eab8a4279daaf59196a7f32b62b2221e9cf8c176031e3d7b58f2f033987dcc` |
+| `agent-collab.v7.2.0.plugin` | `a1549faa37ff8db3bd426f23024aebd64fd65b24bb516c29525c20c073d2eec7` |
+| `agent-collab.v7.2.0.plugin.sha256` | `ada4b3270efb42cec1234dc6cbb92756d9ce5d7042ec85adeb9ccee771a12b69` |
+
+Runtime 5.2.0 ships signed and notarized for both macOS architectures with
+wire schema 13. Targeted plans expose eligible models before inference.
+An offline regression used a 400-day-old validated record and retained its
+original timestamp and warning. All 288 public unit tests and 461 script tests passed.
+[Model selection](https://github.com/sumitake/agent-collab/issues/250)
+· [Native prompt rejection](https://github.com/sumitake/agent-collab/issues/251)
+
+**Activation.** All 184 released files matched Claude Code, Codex, Antigravity
+and Grok on Apple Silicon and Codex on native Intel. A fresh Codex host
+loaded 53 enabled skills, including the defensive red-team procedure.
+The installed migration doctor reported 12 logical actions. The packaged
+Grok qualification read both fixtures and confirmed cleanup with zero real model calls.
+
+Fresh installed requests passed for Gemini architecture, governance and an
+Orchestrator repository edit, Claude economical extraction, Codex and
+OpenCode repository review, and Grok architecture. The OpenCode Go fixture
+also passed on native Intel after installation and under Rosetta before
+publication. For installed Orchestrator, the coordinator reported session
+configuration. The caller matched the final answer to the native generation
+record and independently verified the edit. Claude frontier architecture reached
+its quota in staging.
+
+### v7.2.0 closeout determinations
+
+| Surface | Determination |
+| --- | --- |
+| Root README, handbook index and release evidence | Updated with signed assets, installations and observed execution. |
+| Capabilities, lifecycle and Claude participation | Updated selection evidence, prompt failure accounting and the scoped Claude observations. |
+| Repository and release, project estimation | Updated the release reference and estimator receipt date. |
+| System context and governance | Verified current for routing authority, caller adjudication and contributor eligibility. |
+| Package README, generated skills, signed bundles and compiled changelog | Verified at the signed tag. |
+
+## Historical snapshot — v7.1.1
 
 The signed annotated v7.1.1 tag object `9b17b061bfcabf44223170a38922f5978201a85c` identifies public commit `0042d4bb9731e9feed6416ea4465cc3617d13a12`.
 GitHub published the release at 2026-11-27T21:45:14Z. All three downloaded

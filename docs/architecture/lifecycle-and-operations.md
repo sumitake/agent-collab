@@ -126,6 +126,13 @@ The primary should always:
 
 ### Failure evidence
 
+If model metadata validation fails, a selection may use the last validated
+record at any age. Inspect its original validation time, age, source and
+failure reason in the structured selection evidence. Operators receive the
+same warning on stderr even when the requested work succeeds. A model-selection
+stop before inference preserves the correction allowance. A rejected native
+prompt on OpenCode or Grok counts as an attempted request.
+
 For requests using an inactivity deadline, the client listens through the
 full requested interval, including after an admitted progress signal. The
 native runtime can use the reserved cleanup time to deliver its final record.
@@ -138,7 +145,7 @@ Preserve the typed coordinator response. Any later issue report is an explicit,
 separately authorized action and never grants governance authority or licenses
 replay of the provider request.
 
-`project-estimation` is offline and read-only by default. The packaged v7.1.1
+`project-estimation` is offline and read-only by default. The packaged v7.2.0
 source contains an explicit bootstrap prior: enhancement duration is
 descriptive, greenfield may return `no_compatible_prior`, and absent token
 evidence returns `unavailable_no_token_prior` rather than zero. Persist an

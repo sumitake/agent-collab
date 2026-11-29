@@ -8,7 +8,7 @@ requires separate authorization.
 
 ## Managed actions
 
-Runtime 5.1.0 admits Claude for four read-only actions. Use
+Runtime 5.2.0 admits Claude for four read-only actions. Use
 `architecture.conceptual` for a design question supplied as text,
 `context.documents.intent` for intent comparison, `context.documents.extract`
 for extraction, and `context.documents.reason` for reasoning over supplied
@@ -19,6 +19,11 @@ remain outside Claude's managed authority.
 Set `explicit_target` to `claude` to select it. Automatic planning places
 Claude after the existing eligible routes for these actions. Live authentication
 and execution are checked separately for the selected route.
+
+In the 7.2.0 staged qualification, frontier conceptual architecture reached
+the native quota limit after one attempt. Economical document extraction
+returned the expected fixture in both staged and installed checks.
+[7.2.0 evidence](status-and-evidence.md)
 
 On the signed 7.1.0 package, Claude passed one fresh case for each new
 action at each of three quality levels. Grok answered the same architecture

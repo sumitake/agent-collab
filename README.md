@@ -7,9 +7,10 @@ remains opaque content for the calling agent to interpret.
 
 **agent-collab** (v7.2.0)
 
-The 7.2.0 source pairs the public client with provider runtime 5.2.0.
-Current published release: **7.1.1**. The v7.1.1 closeout is recorded in
-the dated evidence. [Release](https://github.com/sumitake/agent-collab/releases/tag/v7.1.1)
+Current published release: **7.2.0**, with signed provider runtime 5.2.0.
+The v7.2.0 closeout is recorded in the dated evidence. All 184 released files
+matched five installations across Apple Silicon and native Intel.
+[Release](https://github.com/sumitake/agent-collab/releases/tag/v7.2.0)
 · [Dated evidence](docs/architecture/status-and-evidence.md)
 
 The human-first [architecture handbook](docs/architecture/README.md) explains
