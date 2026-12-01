@@ -94,9 +94,9 @@ require execution evidence.
 
 Use the exact installed plugin root supplied by the host or migration doctor.
 Use the package's signed native runtime and descriptor for all invocations.
-When a targeted work unit needs a specific catalog model, use the supported
-`model` field in the request. Policy-only packages return typed unavailable
-for native actions.
+For a specific catalog model, follow the targeted selection example in the
+[package reference](../../plugins/agent-collab/README.md#routing-request).
+Policy-only packages return typed unavailable for native actions.
 
 ## Use
 
