@@ -27,7 +27,8 @@ model at dispatch. If catalog validation fails, the caller and operator see
 which previously validated data was used, its age, and the outcome. The
 `red-team` skill reviews the controls in supplied code and their regression
 coverage. OpenCode and Grok now report a rejected native prompt as a failed
-attempt even when the CLI exits successfully.
+attempt even when the CLI exits successfully. See the
+[changelog](CHANGELOG.md) for earlier releases.
 
 ## What ships
 
@@ -43,7 +44,7 @@ attempt even when the CLI exits successfully.
 - A final signed dual-architecture native standalone bundle set only when
   produced by the separate private build/sign workflow.
 
-No provider executor source, provider invocation recipe, model pin,
+No provider executor source, provider invocation recipe, bundled model pin,
 compatibility package, downloader, post-install hook, broker, socket, lane,
 launchd job, lifecycle setup command, or raw provider wire is public.
 
@@ -97,11 +98,13 @@ copy, exact source-head readback, patch capture where applicable, and cleanup.
 Document content is bounded in the opaque work-unit payload. Runtime routing
 and provider/carrier selection remain descriptor-owned.
 
-To see which model a named reviewer would use, inspect the targeted plan's
-eligible choices and recommendation before dispatch. When catalog validation
-fails, a previous successful listing can be used at any age. Show the operator
-the stale-catalog warning with the selected model, listing age, last validation
-time and reason for the failure, even when the work succeeds.
+Inspect a targeted plan for eligible models and its recommendation. A
+targeted work unit can request a model by catalog ID or exact label, subject
+to the action's eligibility rules. Verify the actual model from
+response-scoped native evidence when reviewer independence matters. When
+catalog validation fails, a previously validated listing can be used at any
+age. Show the operator the warning, including the selected model, listing
+age, last validation time, failure reason, and outcome.
 [Coordinator and model-selection reference](plugins/agent-collab/README.md#routing-request)
 
 ## Source and generated files
@@ -193,11 +196,10 @@ Dependabot for dependency update review.
 
 After every other release task finishes, complete the
 [documentation closeout](docs/architecture/repository-and-release.md#final-documentation-closeout).
-The v7.0.8 closeout is recorded in the
-[status and evidence snapshot](docs/architecture/status-and-evidence.md). Each
-future closeout must likewise align the architecture handbook, this README,
-and generated changelog evidence with the exact release without exposing
-private executor recipes.
+The closeout aligns the architecture handbook, this README, and generated
+changelog evidence with the exact release. Publication and installation
+results are recorded in the
+[status and evidence snapshot](docs/architecture/status-and-evidence.md).
 
 ## License
 

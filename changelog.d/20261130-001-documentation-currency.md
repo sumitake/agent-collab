@@ -1,0 +1,1 @@
+- Clarify targeted model selection, link the current release evidence, and make the final README checks explicit.

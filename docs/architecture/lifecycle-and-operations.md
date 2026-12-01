@@ -88,12 +88,15 @@ For zero-inference routing, use the manifest-bound example in the package
 README's [Routing request](../../plugins/agent-collab/README.md#routing-request) section and set
 `dispatch_requested=false`. Keep its wire digest, request identity, quality,
 effort, and logical work units. The retired `operation=readiness` request
-shape is not supported. Planning returns route decisions; it does not check
-provider authentication or establish live task completion.
+shape has been retired. A targeted plan can read model metadata and recommend
+an eligible choice without inference. Authentication and task completion
+require execution evidence.
 
 Use the exact installed plugin root supplied by the host or migration doctor.
-Do not search for provider executables, substitute a binary, or add path/model
-overrides. Policy-only packages return typed unavailable for native actions.
+Use the package's signed native runtime and descriptor for all invocations.
+For a specific catalog model, follow the targeted selection example in the
+[package reference](../../plugins/agent-collab/README.md#routing-request).
+Policy-only packages return typed unavailable for native actions.
 
 ## Use
 

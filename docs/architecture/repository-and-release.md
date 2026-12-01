@@ -226,8 +226,9 @@ Review and update these public surfaces together:
    aligned with the released version. Replace the complete existing
    `## What's new - vX.Y.Z` showcase with the new release's block; never prepend
    or retain an older showcase. Exactly one such heading may remain, and all
-   earlier release history belongs in `CHANGELOG.md`. Do not turn the README
-   into a second protocol reference.
+   earlier release history belongs in `CHANGELOG.md`. Follow the current-release
+   links and compare every protocol, schema, and capability claim with the
+   signed manifest. Use the package README for the full protocol reference.
 3. **Stale-state reconciliation:** derive version/runtime, logical-action,
    transport-action, source-pair, architecture, and skill counts from the exact
    released manifest or generated inventory. Search the README and handbook for
@@ -240,6 +241,10 @@ Review and update these public surfaces together:
    later clarification uses a new `changelog.d/` fragment and the normal
    governed release path; never rewrite a signed tag or hand-edit generated
    history to imply the released artifact changed.
+5. **Package README:** use the existing package-reference check described in
+   [Validation layers](#validation-layers). Review the wire claims and examples
+   against the signed manifest and record the result separately from the root
+   README version check.
 
 Use explicit evidence language. For example, “vX.Y.Z is published and its
 assets were verified; readiness on this host has not been observed” is useful.
@@ -266,8 +271,8 @@ Re-read the affected pages as a human narrative as well as machine-checked
 artifacts. Link the public documentation PR to the exact public release. It may
 state that a separately governed private companion exists, but must not expose
 its repository identifiers or operational detail. Record an explicit `updated`
-or `verified current` determination for each of the three surfaces; silence is
-not completion.
+or `verified current` determination for the handbook, each README, and the
+generated changelog.
 
 ## Contributor path
 
