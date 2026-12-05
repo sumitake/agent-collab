@@ -11,7 +11,7 @@ PLUGIN = ROOT / "plugins" / "agent-collab"
 
 
 class PublicDistributionContractTests(unittest.TestCase):
-    def test_source_generated_metadata_is_consistently_version_7(self) -> None:
+    def test_source_generated_metadata_is_consistently_version_8(self) -> None:
         versions = {
             json.loads((PLUGIN / host / "plugin.json").read_text(encoding="utf-8"))["version"]
             for host in (".claude-plugin", ".codex-plugin")
@@ -20,7 +20,7 @@ class PublicDistributionContractTests(unittest.TestCase):
         versions.add(json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))["plugins"][0]["version"])
         versions.add(json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))["metadata"]["version"])
         versions.add(json.loads((ROOT / ".claude-plugin" / "marketplace.base.json").read_text(encoding="utf-8"))["metadata"]["version"])
-        self.assertEqual(versions, {"7.2.0"})
+        self.assertEqual(versions, {"8.0.0"})
 
     def test_current_release_documentation_matches_published_evidence(self) -> None:
         status = (
