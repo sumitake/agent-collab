@@ -1,6 +1,6 @@
 ---
 name: governance-review
-version: 7.2.0
+version: 8.0.0
 description: Use when the operator says "governance review," "high-stakes review," "authoritative verdict," or "tiebreaker." Also offer this when reviewer-family independence and an exact repository-grounded verdict must be enforced.
 ---
 

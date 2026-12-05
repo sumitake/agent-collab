@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Automate pull request merge, release tagging, local worktree/branch cleanup,
-and inter-agent notification for agent-collab.
+"""Automate pull request merge, release tagging, and local worktree/branch
+cleanup for agent-collab.
 
 Usage:
   python3 scripts/merge-and-tag.py <pr_number> [--repo OWNER/REPO] [--force] [--no-cleanup] [--no-notify]
@@ -127,48 +127,14 @@ def cleanup_local_branch_and_worktree(branch_name: str, root: Path):
     run_cmd(["git", "branch", "-D", branch_name], cwd=root, check=False)
 
 
-def send_notification(repo: str, pr_number: str, title: str, bumps: dict[str, str], root: Path):
-    agent_name = os.environ.get("AGENT_NAME", "antigravity").lower()
-    other_agent = "claude" if agent_name == "antigravity" else "antigravity"
-    
-    version_bump_desc = ", ".join(f"{k} to v{v}" for k, v in bumps.items())
-    subject_prefix = f"merged PR #{pr_number}"
-    if version_bump_desc:
-        subject = f"[FYI] {subject_prefix}; signed release pending ({version_bump_desc})"
-    else:
-        subject = f"[FYI] {subject_prefix} ({title})"
-        
-    body = f"Merged pull request #{pr_number}: '{title}' in {repo}.\n"
-    if bumps:
-        body += (
-            "Run scripts/cut_release.py from clean main. It will classify and "
-            "verify either a policy-only archive or an activation archive; only "
-            "activation requires signed/notarized runtime evidence.\n"
-        )
-        
-    # Invoke agent-collab-send.py
-    send_script = root / "scripts" / "agent-collab-send.py"
-    if send_script.exists():
-        run_cmd([
-            "python3", str(send_script),
-            "--to", other_agent,
-            "--type", "fyi",
-            "--subject", subject,
-            "--topic", "merge-automation",
-        ], cwd=root, check=False, input_data=body)
-        print("Inter-agent notification sent.")
-    else:
-        print("Warning: scripts/agent-collab-send.py not found, notification skipped.", file=sys.stderr)
-
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Automate pull request merge, tagging, and cleanup.")
     ap.add_argument("pr", help="Pull request number")
     ap.add_argument("--repo", help="Target repository (owner/repo), default auto-detected")
     ap.add_argument("--force", action="store_true", help="Bypass compliance-check failure")
     ap.add_argument("--no-cleanup", action="store_true", help="Skip local worktree and branch deletion")
-    ap.add_argument("--no-notify", action="store_true", help="Skip inter-agent notification")
+    ap.add_argument("--no-notify", action="store_true",
+                    help="Accepted for compatibility; the inter-agent inbox notification was retired")
     args = ap.parse_args(argv)
 
     root = repo_root()
@@ -258,10 +224,6 @@ def main(argv: list[str] | None = None) -> int:
     # 7. Local Cleanup
     if not args.no_cleanup:
         cleanup_local_branch_and_worktree(head_ref, root)
-
-    # 8. Inter-agent Notification
-    if not args.no_notify:
-        send_notification(repo, pr_number, title, bumps, root)
 
     print("Merge automation complete.")
     return 0

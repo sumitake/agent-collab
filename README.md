@@ -5,8 +5,9 @@ compatible hosts. The package pairs a routing-only public client with the
 co-packaged direct native runtime. Callers choose logical work; provider output
 remains opaque content for the calling agent to interpret.
 
-**agent-collab** (v7.2.0)
+**agent-collab** (v8.0.0)
 
+The 8.0.0 source pairs the public client with provider runtime 5.2.0.
 Current published release: **7.2.0**, with signed provider runtime 5.2.0.
 The v7.2.0 closeout is recorded in the dated evidence. All 184 released files
 matched five installations across Apple Silicon and native Intel.
@@ -20,15 +21,14 @@ machine-operational contract for the repository source. The dated
 records the completed publication and keeps repository, tag, release,
 installation, and readiness claims separate.
 
-## What's new - v7.2.0
+## What's new - v8.0.0
 
-Targeted requests show eligible models during planning and select a qualified
-model at dispatch. If catalog validation fails, the caller and operator see
-which previously validated data was used, its age, and the outcome. The
-`red-team` skill reviews the controls in supplied code and their regression
-coverage. OpenCode and Grok now report a rejected native prompt as a failed
-attempt even when the CLI exits successfully. See the
-[changelog](CHANGELOG.md) for earlier releases.
+**Breaking:** the `start-inbox-monitor` skill is removed, because the
+file-based inter-agent inbox it monitored has been retired. Agents coordinate
+through GitHub pull request and issue comments instead. Hosts that still invoke
+the skill should drop that step; there is no replacement monitor. The package
+now ships 52 skills. The project-estimation receipt is refreshed for 8.0.0
+with current official pricing.
 
 ## What ships
 
@@ -121,7 +121,7 @@ size-branded source or generated skill surface is supported.
 ## Runtime trust boundary
 
 The canonical workspace build owns the final binary and generated manifest.
-The 7.2.0 package carries the following runtime contract.
+The 8.0.0 package carries the following runtime contract.
 
 - manifest schema 4;
 - runtime protocol 5;

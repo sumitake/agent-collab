@@ -1,6 +1,6 @@
 ---
 name: ui-to-code
-version: 7.2.0
+version: 8.0.0
 defaults:
   quality_profile: frontier
   effort_class: maximum

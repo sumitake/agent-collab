@@ -2,7 +2,7 @@
 
 < [Architecture handbook index](README.md)
 
-The unified package exposes 53 generated skills under the
+The unified package exposes 52 generated skills under the
 `agent-collab` namespace. A skill is a workflow contract: it defines when to
 use the capability, what evidence to gather, which authority is acceptable,
 and when to stop. It is not a promise that every managed route is currently
@@ -16,7 +16,7 @@ organizes that inventory by user outcome.
 
 | User job | Skills | Typical outcome |
 | --- | --- | --- |
-| Identity, routing, and readiness | `agent-readiness`, `agent-runtime-status`, `migration-doctor`, `route`, `start-inbox-monitor`, `teamwork` | Establish which host, family, route, or async target is eligible before relying on it. |
+| Identity, routing, and readiness | `agent-readiness`, `agent-runtime-status`, `migration-doctor`, `route`, `teamwork` | Establish which host, family, or route is eligible before relying on it. |
 | Planning, architecture, and estimation | `architect`, `brainstorm`, `compose-skills`, `intent-check`, `project-estimation`, `second-opinion` | Clarify a design, widen options, select workflows, obtain an independent read, or forecast agent-led delivery. |
 | Governance and assurance | `autonomy-readiness`, `code-review`, `governance-review`, `logic-check`, `qa-verify`, `red-team`, `untrusted-audit` | Test correctness, independence, security, provenance, and completion evidence. |
 | Deliberation and stakeholder lenses | `debate`, `simulate-user` | Expose conflicting arguments or test a proposal against a persona. |

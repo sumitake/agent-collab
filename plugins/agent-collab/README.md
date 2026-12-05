@@ -1,11 +1,11 @@
-# agent-collab 7
+# agent-collab 8
 
 `agent-collab` is one collaboration package with a routing-only public request
 boundary and one co-packaged native runtime. Public callers choose logical work and can select an eligible model
 from a targeted plan. The native runtime owns transport and launch. Provider final content is opaque to the runtime and is
 interpreted by the calling agent with ordinary reasoning.
 
-Package version: **7.2.0**
+Package version: **8.0.0**
 
 This package targets signed and notarized provider runtime `5.2.0` for macOS
 arm64 and x86_64, with manifest schema 4, runtime protocol 5, native contract 4,
@@ -71,7 +71,7 @@ General users should start with the public
 
 ## Skills
 
-The package ships 53 generated skills. Their `SKILL.md` files are the
+The package ships 52 generated skills. Their `SKILL.md` files are the
 authoritative invocation contracts; the
 [capability map](../../docs/architecture/capabilities-and-workflows.md) groups
 them by user outcome.
@@ -79,22 +79,22 @@ them by user outcome.
 ```text
 agent-readiness              agent-runtime-status       ai-writing-auditor
 architect                    architecture-review        autonomy-readiness
-brainstorm                    chain                      chain-configurator
+brainstorm                   chain                      chain-configurator
 code-review                  compose-skills             context
 data-engineer                debate                     decision-map
 delegate                     dev-delegate               elixir-engineer
-eval-engineer                go-engineer                 governance-review
+eval-engineer                go-engineer                governance-review
 hallucination-investigator   incident-responder         intent-check
 knowledge-compile            kubernetes-specialist      learning-loop
-llm-architect                logic-check                 merge-resolve
-migration-doctor             mlops-engineer              orchestrate
+llm-architect                logic-check                merge-resolve
+migration-doctor             mlops-engineer             orchestrate
 postgres-engineer            project-estimation         project-knowledge
-prompt-regression-tester     prototype                   qa-verify
-red-team                     route                       rust-engineer
-second-opinion               simulate-user               sql-engineer
-sre-engineer                 start-inbox-monitor         teamwork
-terraform-engineer           ui-to-code                  untrusted-audit
-visual-review                worker
+prompt-regression-tester     prototype                  qa-verify
+red-team                     route                      rust-engineer
+second-opinion               simulate-user              sql-engineer
+sre-engineer                 teamwork                   terraform-engineer
+ui-to-code                   untrusted-audit            visual-review
+worker
 ```
 
 ## Routing request
