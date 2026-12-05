@@ -1,6 +1,6 @@
 # Shared skill specifications
 
-The 53 skill specifications in this directory (excluding this README and
+The 52 skill specifications in this directory (excluding this README and
 underscore-prefixed authoring material) are the editable source
 for their matching `plugins/agent-collab/skills/*/SKILL.md` files. There is one
 output package and no alias or preset generation.
