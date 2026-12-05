@@ -1,11 +1,11 @@
-# agent-collab 7
+# agent-collab 8
 
 `agent-collab` is one collaboration package with a routing-only public request
 boundary and one co-packaged native runtime. Public callers choose logical work and can select an eligible model
 from a targeted plan. The native runtime owns transport and launch. Provider final content is opaque to the runtime and is
 interpreted by the calling agent with ordinary reasoning.
 
-Package version: **7.2.0**
+Package version: **8.0.0**
 
 This package targets signed and notarized provider runtime `5.2.0` for macOS
 arm64 and x86_64, with manifest schema 4, runtime protocol 5, native contract 4,

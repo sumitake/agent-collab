@@ -27,7 +27,7 @@ The provider-free report distinguishes active, installed, and cached legacy
 observations. Active retired packages block direct routing. Cache-only residue
 does not become an executable route.
 
-The 7.2.0 package targets signed and notarized runtime `5.2.0` for
+The 8.0.0 package targets signed and notarized runtime `5.2.0` for
 macOS arm64 and x86_64, with manifest schema 4, runtime protocol 5, native
 contract 4, and descriptor schema 13. Publication and installation evidence
 for the staged package will be recorded separately in the repository README

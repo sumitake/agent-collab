@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Automate pull request merge, release tagging, local worktree/branch cleanup,
-and inter-agent notification for agent-collab.
+"""Automate pull request merge, release tagging, and local worktree/branch
+cleanup for agent-collab.
 
 Usage:
   python3 scripts/merge-and-tag.py <pr_number> [--repo OWNER/REPO] [--force] [--no-cleanup] [--no-notify]
