@@ -71,7 +71,7 @@ General users should start with the public
 
 ## Skills
 
-The package ships 53 generated skills. Their `SKILL.md` files are the
+The package ships 52 generated skills. Their `SKILL.md` files are the
 authoritative invocation contracts; the
 [capability map](../../docs/architecture/capabilities-and-workflows.md) groups
 them by user outcome.
@@ -79,22 +79,22 @@ them by user outcome.
 ```text
 agent-readiness              agent-runtime-status       ai-writing-auditor
 architect                    architecture-review        autonomy-readiness
-brainstorm                    chain                      chain-configurator
+brainstorm                   chain                      chain-configurator
 code-review                  compose-skills             context
 data-engineer                debate                     decision-map
 delegate                     dev-delegate               elixir-engineer
-eval-engineer                go-engineer                 governance-review
+eval-engineer                go-engineer                governance-review
 hallucination-investigator   incident-responder         intent-check
 knowledge-compile            kubernetes-specialist      learning-loop
-llm-architect                logic-check                 merge-resolve
-migration-doctor             mlops-engineer              orchestrate
+llm-architect                logic-check                merge-resolve
+migration-doctor             mlops-engineer             orchestrate
 postgres-engineer            project-estimation         project-knowledge
-prompt-regression-tester     prototype                   qa-verify
-red-team                     route                       rust-engineer
-second-opinion               simulate-user               sql-engineer
-sre-engineer                 start-inbox-monitor         teamwork
-terraform-engineer           ui-to-code                  untrusted-audit
-visual-review                worker
+prompt-regression-tester     prototype                  qa-verify
+red-team                     route                      rust-engineer
+second-opinion               simulate-user              sql-engineer
+sre-engineer                 teamwork                   terraform-engineer
+ui-to-code                   untrusted-audit            visual-review
+worker
 ```
 
 ## Routing request
