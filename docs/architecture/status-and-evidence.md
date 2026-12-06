@@ -47,15 +47,21 @@ repository passed the gate, and the re-run of the same immutable tag
 published the release. No credential-format material was found in that
 branch.
 
-**Activation.** Host installation and readiness of 8.0.0 have not yet been
-recorded. The v7.2.0 installation evidence below remains the latest recorded
-activation.
+**Activation.** Pending. On the release Mac, Claude Code and Codex had
+picked up the 8.0.0 package through marketplace auto-update, while the
+Antigravity and Grok installations still held 7.2.0; no 8.0.0 readiness
+check or native execution has been recorded. The v7.2.0 installation
+evidence below remains the latest verified activation.
 
-### v8.0.0 closeout determinations
+This is an interim publication update. The final documentation closeout
+follows host installation and readiness, as
+[repository and release](repository-and-release.md) requires.
+
+### v8.0.0 interim publication determinations
 
 | Surface | Determination |
 | --- | --- |
-| Root README, handbook index and release evidence | Updated to the published 8.0.0 release; activation recorded as pending. |
+| Root README, handbook index and release evidence | Updated to the published 8.0.0 release; activation pending, final closeout to follow. |
 | Capabilities, lifecycle, project estimation, repository and release, migration guide | Updated the release reference and the estimator receipt. |
 | Claude participation | Verified current; its 7.2.0 qualification note is a dated observation. |
 | Package README, generated skills, signed bundles and compiled changelog | Verified at the signed tag. |

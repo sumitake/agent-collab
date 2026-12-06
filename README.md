@@ -8,9 +8,9 @@ remains opaque content for the calling agent to interpret.
 **agent-collab** (v8.0.0)
 
 Current published release: **8.0.0**, with signed provider runtime 5.2.0.
-The v8.0.0 closeout is recorded in the dated evidence. The published archive
-matched an independent rebuild from the signed tag byte for byte. Host
-installation of 8.0.0 is recorded separately.
+The v8.0.0 publication is recorded in the dated evidence. The published
+archive matched an independent rebuild from the signed tag byte for byte.
+Host installation and the final closeout are pending.
 [Release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.0)
 · [Dated evidence](docs/architecture/status-and-evidence.md)
 
