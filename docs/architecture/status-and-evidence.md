@@ -17,7 +17,56 @@ runtime. Each has a different evidence source.
 | Runtime readiness | Provider-free evidence that the selected package and managed boundary are callable for the reported contracts. | A guarantee that provider authentication, quota, or a future request will succeed. |
 | Invocation result | The typed outcome of one bounded request. | General availability, permission to retry with wider authority, or merge approval. |
 
-## Current snapshot — v7.2.0
+## Current snapshot — v8.0.0
+
+The signed annotated v8.0.0 tag object `a1e6a6c70d4e782fa821c6fe0ae24eac41872685` identifies public commit `369498954a7000b8056f42da86aa808996312089`.
+GitHub published the release at 2026-12-05T19:01:34Z. The archive matched its
+checksum file and an independent rebuild from the signed tag byte for byte.
+[`v8.0.0` release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.0)
+· [Release review](https://github.com/sumitake/agent-collab/pull/256)
+
+| Asset | SHA-256 |
+| --- | --- |
+| `agent-collab-v8.0.0.spdx.json` | `17187365379ff83763af637fd800c99888da6aec2abc93acbbff06a13f3e3e32` |
+| `agent-collab.v8.0.0.plugin` | `aaef8fa0673240943ff3d5e59ec36a01ed16e4f34a462ce4d4c3c424c6a69479` |
+| `agent-collab.v8.0.0.plugin.sha256` | `c7029644e2eae6db9b12ec94242a23ff73cfbd6e0fb05cebc2310b572ab40d9c` |
+
+8.0.0 is a breaking release: the `start-inbox-monitor` skill is removed
+because the file-based inter-agent inbox it monitored has been retired, so the
+package ships 52 skills. Runtime 5.2.0 is unchanged: the published runtime
+manifest is identical to v7.2.0's, and `verify_runtime_release.py` confirmed
+the signed, notarized bundles for both macOS architectures before tagging.
+The project-estimation receipt is refreshed and bound to 8.0.0, with complete
+pricing coverage and the 2026-10-19 calibration carried forward. All 275
+public unit tests and 461 script tests passed.
+
+**Publication.** The first release-workflow run stopped at the
+reachable-history safety gate because a stale pre-rewrite branch had been
+pushed back to the repository. The branch was removed, a fresh clone of the
+repository passed the gate, and the re-run of the same immutable tag
+published the release. No credential-format material was found in that
+branch.
+
+**Activation.** Pending. On the release Mac, Claude Code and Codex had
+picked up the 8.0.0 package through marketplace auto-update, while the
+Antigravity and Grok installations still held 7.2.0; no 8.0.0 readiness
+check or native execution has been recorded. The v7.2.0 installation
+evidence below remains the latest verified activation.
+
+This is an interim publication update. The final documentation closeout
+follows host installation and readiness, as
+[repository and release](repository-and-release.md) requires.
+
+### v8.0.0 interim publication determinations
+
+| Surface | Determination |
+| --- | --- |
+| Root README, handbook index and release evidence | Updated to the published 8.0.0 release; activation pending, final closeout to follow. |
+| Capabilities, lifecycle, project estimation, repository and release, migration guide | Updated the release reference and the estimator receipt. |
+| Claude participation | Verified current; its 7.2.0 qualification note is a dated observation. |
+| Package README, generated skills, signed bundles and compiled changelog | Verified at the signed tag. |
+
+## Historical snapshot — v7.2.0
 
 The signed annotated v7.2.0 tag object `a691d2197d2433f637665aefb86b88248638a8c1` identifies public commit `b3515f51352fb52c7305a98a005071aa6cacde79`.
 GitHub published the release at 2026-11-29T06:44:32Z. The archive, checksum
