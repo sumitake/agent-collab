@@ -64,7 +64,12 @@ marketplace fragment, which matches its blob at the tag.
 | OpenCode | Not exercised. Both OpenCode lineages stopped before dispatch with `current_model_unavailable` on both architectures: model selection found no eligible current model, although the OpenCode CLI lists the newest Moonshot model. No provider attempt was made. The runtime is byte-identical to 7.2.0, so this reflects current model metadata rather than the 8.0.0 package. |
 
 The resolved runtime identities matched the 7.2.0 artifacts for each
-architecture.
+architecture. These installation, readiness and invocation results were
+observed on the maintainer's machines and are kept in maintainer-held records
+that this repository does not publish. They are maintainer attestations in the
+package installation, runtime readiness and invocation result
+[evidence planes](#evidence-planes). Anyone can independently verify the
+signed tag, the release assets and their rebuild from the tag.
 
 ### v8.0.0 closeout determinations
 
