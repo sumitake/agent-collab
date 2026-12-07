@@ -5,13 +5,11 @@ compatible hosts. The package pairs a routing-only public client with the
 co-packaged direct native runtime. Callers choose logical work; provider output
 remains opaque content for the calling agent to interpret.
 
-**agent-collab** (v8.0.0)
+**agent-collab** (v8.0.1)
 
+The 8.0.1 source pairs the public client with provider runtime 5.2.1.
 Current published release: **8.0.0**, with signed provider runtime 5.2.0.
-The v8.0.0 closeout is recorded in the dated evidence: the published archive
-matched an independent rebuild from the signed tag byte for byte, and all 183
-released files matched the Claude Code, Codex, Antigravity and Grok
-installations on Apple Silicon and Codex on native Intel.
+The v8.0.0 closeout is recorded in the dated evidence.
 [Release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.0)
 · [Dated evidence](docs/architecture/status-and-evidence.md)
 
@@ -22,14 +20,14 @@ machine-operational contract for the repository source. The dated
 records the completed publication and keeps repository, tag, release,
 installation, and readiness claims separate.
 
-## What's new - v8.0.0
+## What's new - v8.0.1
 
-**Breaking:** the `start-inbox-monitor` skill is removed, because the
-file-based inter-agent inbox it monitored has been retired. Agents coordinate
-through GitHub pull request and issue comments instead. Hosts that still invoke
-the skill should drop that step; there is no replacement monitor. The package
-now ships 52 skills. The project-estimation receipt is refreshed for 8.0.0
-with current official pricing.
+OpenCode Go reviews run again. The runtime selects, for each OpenCode lineage
+(Moonshot, Zhipu, Alibaba and DeepSeek), the newest model that OpenCode Go
+serves, instead of stopping before dispatch with `current_model_unavailable`.
+It no longer depends on the model list OpenCode 2.x stopped writing. The first
+planning request after the upgrade refreshes the public model catalog once.
+The wire contract, protocol and manifest schema are unchanged.
 
 ## What ships
 
@@ -122,12 +120,12 @@ size-branded source or generated skill surface is supported.
 ## Runtime trust boundary
 
 The canonical workspace build owns the final binary and generated manifest.
-The 8.0.0 package carries the following runtime contract.
+The 8.0.1 package carries the following runtime contract.
 
 - manifest schema 4;
 - runtime protocol 5;
 - native manifest contract 4;
-- provider runtime version `5.2.0`;
+- provider runtime version `5.2.1`;
 - one top-level closed `wire_contract` plus canonical
   `wire_contract_sha256`, bound into each artifact record; and
 - wire schema 13 with 12 logical actions and per-action timeout modes.
