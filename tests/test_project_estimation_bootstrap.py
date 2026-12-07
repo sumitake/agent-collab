@@ -160,7 +160,7 @@ class ProducerByteContractTests(unittest.TestCase):
 
     def test_current_maintenance_is_admitted_for_the_release_version(self) -> None:
         ok, lines = self.verifier.verify_maintenance(
-            ROOT, expected_version="8.0.0"
+            ROOT, expected_version="8.0.1"
         )
         self.assertTrue(ok, lines)
 
