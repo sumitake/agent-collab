@@ -47,23 +47,32 @@ repository passed the gate, and the re-run of the same immutable tag
 published the release. No credential-format material was found in that
 branch.
 
-**Activation.** Pending. On the release Mac, Claude Code and Codex had
-picked up the 8.0.0 package through marketplace auto-update, while the
-Antigravity and Grok installations still held 7.2.0; no 8.0.0 readiness
-check or native execution has been recorded. The v7.2.0 installation
-evidence below remains the latest verified activation.
+**Activation.** All 183 released files matched the Claude Code, Codex,
+Antigravity and Grok installations on Apple Silicon and Codex on native Intel.
+Claude Code and Codex picked up 8.0.0 through marketplace auto-update.
+Antigravity was installed from the verified package directory. Grok held a
+7.2.0 pin, so it was uninstalled with its data kept and installed again at the
+signed tag; its registry records `v8.0.0` and the tagged commit. Package
+managers add their own metadata alongside released files, such as the
+marketplace fragment, which matches its blob at the tag.
 
-This is an interim publication update. The final documentation closeout
-follows host installation and readiness, as
-[repository and release](repository-and-release.md) requires.
+| Check | Result |
+| --- | --- |
+| Provider-free doctor | Every installation reported routing ready for 12 actions, the available native runtime and no legacy packages. |
+| Packaged Grok qualifier | Qualified from each Apple Silicon installation, with both fixture reads verified and cleanup confirmed. |
+| Native execution | One attempt each from the installed packages: Codex review, Grok architecture, Gemini architecture and Claude extraction on Apple Silicon, and Codex review on native Intel, returned their fixture values with cleanup confirmed. |
+| OpenCode | Not exercised. Both OpenCode lineages stopped before dispatch with `current_model_unavailable` on both architectures: model selection found no eligible current model, although the OpenCode CLI lists the newest Moonshot model. No provider attempt was made. The runtime is byte-identical to 7.2.0, so this reflects current model metadata rather than the 8.0.0 package. |
 
-### v8.0.0 interim publication determinations
+The resolved runtime identities matched the 7.2.0 artifacts for each
+architecture.
+
+### v8.0.0 closeout determinations
 
 | Surface | Determination |
 | --- | --- |
-| Root README, handbook index and release evidence | Updated to the published 8.0.0 release; activation pending, final closeout to follow. |
-| Capabilities, lifecycle, project estimation, repository and release, migration guide | Updated the release reference and the estimator receipt. |
-| Claude participation | Verified current; its 7.2.0 qualification note is a dated observation. |
+| Root README and release evidence | Updated: interim and pending-activation language replaced with the verified installations and checks. |
+| Handbook index, capabilities, lifecycle, project estimation, repository and release, migration guide | Verified current at 8.0.0. |
+| Claude participation | Verified current; the installed Claude extraction returned its fixture value. |
 | Package README, generated skills, signed bundles and compiled changelog | Verified at the signed tag. |
 
 ## Historical snapshot — v7.2.0

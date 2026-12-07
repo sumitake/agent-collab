@@ -1,0 +1,1 @@
+- Record the final 8.0.0 closeout: all 183 released files matched five host installations, the provider-free doctor and packaged Grok qualifier passed, and installed Codex, Grok, Gemini and Claude checks returned their fixture values. OpenCode stopped before dispatch because no current model was eligible.
