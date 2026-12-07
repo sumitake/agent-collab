@@ -8,9 +8,10 @@ remains opaque content for the calling agent to interpret.
 **agent-collab** (v8.0.0)
 
 Current published release: **8.0.0**, with signed provider runtime 5.2.0.
-The v8.0.0 closeout is recorded in the dated evidence as an interim update:
-the published archive matched an independent rebuild from the signed tag
-byte for byte, while host installation and the final closeout are pending.
+The v8.0.0 closeout is recorded in the dated evidence: the published archive
+matched an independent rebuild from the signed tag byte for byte, and all 183
+released files matched the Claude Code, Codex, Antigravity and Grok
+installations on Apple Silicon and Codex on native Intel.
 [Release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.0)
 · [Dated evidence](docs/architecture/status-and-evidence.md)
 
