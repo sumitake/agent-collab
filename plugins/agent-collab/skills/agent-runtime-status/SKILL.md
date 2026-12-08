@@ -1,6 +1,6 @@
 ---
 name: agent-runtime-status
-version: 8.0.1
+version: 8.0.0
 defaults:
   quality_profile: frontier
   effort_class: maximum
