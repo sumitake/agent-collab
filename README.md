@@ -24,7 +24,7 @@ installation, and readiness claims separate.
 
 OpenCode Go reviews run again. The runtime selects, for each OpenCode lineage
 (Moonshot, Zhipu, Alibaba and DeepSeek), the newest model that OpenCode Go
-serves, instead of stopping before dispatch with `current_model_unavailable`.
+serves in the requested quality class, instead of stopping before dispatch with `current_model_unavailable`.
 It no longer depends on the model list OpenCode 2.x stopped writing. The first
 planning request after the upgrade refreshes the public model catalog once.
 When several OpenCode plans start at once on a cold cache, the model list no

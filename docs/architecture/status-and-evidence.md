@@ -34,7 +34,7 @@ used for staged qualification, byte for byte.
 | `agent-collab.v8.0.2.plugin.sha256` | `3a40b58cc3321844acbc2191305d0471bd7a8b03b5d49bf6c94a37e6dac6faf8` |
 
 8.0.2 brings OpenCode Go reviews back. Signed runtime 5.2.2 selects the newest
-model OpenCode Go serves for each lineage (Moonshot, Zhipu, Alibaba and
+model OpenCode Go serves in the requested quality class for each lineage (Moonshot, Zhipu, Alibaba and
 DeepSeek), where 8.0.0 stopped with `current_model_unavailable`. It also
 relaunches the read-only model list, at most three times in one 15-second
 window, when OpenCode's own first start fails for concurrent plans on cold
