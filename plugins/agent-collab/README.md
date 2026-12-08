@@ -5,9 +5,9 @@ boundary and one co-packaged native runtime. Public callers choose logical work 
 from a targeted plan. The native runtime owns transport and launch. Provider final content is opaque to the runtime and is
 interpreted by the calling agent with ordinary reasoning.
 
-Package version: **8.0.1**
+Package version: **8.0.2**
 
-This package targets signed and notarized provider runtime `5.2.1` for macOS
+This package targets signed and notarized provider runtime `5.2.2` for macOS
 arm64 and x86_64, with manifest schema 4, runtime protocol 5, native contract 4,
 and wire schema 13. The descriptor admits 12 logical actions and eight logical
 agents. The public coordinator is a bounded routing-only shim.
@@ -335,7 +335,7 @@ review.repository
 ## Direct runtime boundary
 
 The package source targets one schema-4 manifest with wire schema 13, runtime
-protocol 5, native contract 4, and provider runtime `5.2.1`. The final manifest binds the
+protocol 5, native contract 4, and provider runtime `5.2.2`. The final manifest binds the
 canonical wire digest and one signed/notarized standalone bundle for each
 supported macOS architecture (`arm64` and `x86_64`).
 
