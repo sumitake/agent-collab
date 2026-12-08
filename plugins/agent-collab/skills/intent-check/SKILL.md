@@ -1,6 +1,6 @@
 ---
 name: intent-check
-version: 8.0.1
+version: 8.0.2
 defaults:
   quality_profile: standard
   effort_class: standard

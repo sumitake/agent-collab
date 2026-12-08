@@ -8,7 +8,7 @@ requires separate authorization.
 
 ## Managed actions
 
-Runtime 5.2.1 admits Claude for four read-only actions. Use
+Runtime 5.2.2 admits Claude for four read-only actions. Use
 `architecture.conceptual` for a design question supplied as text,
 `context.documents.intent` for intent comparison, `context.documents.extract`
 for extraction, and `context.documents.reason` for reasoning over supplied

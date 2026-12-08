@@ -1,6 +1,6 @@
 ---
 name: simulate-user
-version: 8.0.1
+version: 8.0.2
 defaults:
   quality_profile: economical
   effort_class: minimal

@@ -5,9 +5,9 @@ compatible hosts. The package pairs a routing-only public client with the
 co-packaged direct native runtime. Callers choose logical work; provider output
 remains opaque content for the calling agent to interpret.
 
-**agent-collab** (v8.0.1)
+**agent-collab** (v8.0.2)
 
-The 8.0.1 source pairs the public client with provider runtime 5.2.1.
+The 8.0.2 source pairs the public client with provider runtime 5.2.2.
 Current published release: **8.0.0**, with signed provider runtime 5.2.0.
 The v8.0.0 closeout is recorded in the dated evidence.
 [Release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.0)
@@ -20,14 +20,18 @@ machine-operational contract for the repository source. The dated
 records the completed publication and keeps repository, tag, release,
 installation, and readiness claims separate.
 
-## What's new - v8.0.1
+## What's new - v8.0.2
 
 OpenCode Go reviews run again. The runtime selects, for each OpenCode lineage
 (Moonshot, Zhipu, Alibaba and DeepSeek), the newest model that OpenCode Go
 serves, instead of stopping before dispatch with `current_model_unavailable`.
 It no longer depends on the model list OpenCode 2.x stopped writing. The first
 planning request after the upgrade refreshes the public model catalog once.
-The wire contract, protocol and manifest schema are unchanged.
+When several OpenCode plans start at once on a cold cache, the model list no
+longer comes back unavailable: OpenCode's own first start can fail for all but
+one of them, so the runtime starts the read-only model list again, at most
+three times within one 15-second window. The wire contract, protocol and
+manifest schema are unchanged.
 
 ## What ships
 
@@ -120,12 +124,12 @@ size-branded source or generated skill surface is supported.
 ## Runtime trust boundary
 
 The canonical workspace build owns the final binary and generated manifest.
-The 8.0.1 package carries the following runtime contract.
+The 8.0.2 package carries the following runtime contract.
 
 - manifest schema 4;
 - runtime protocol 5;
 - native manifest contract 4;
-- provider runtime version `5.2.1`;
+- provider runtime version `5.2.2`;
 - one top-level closed `wire_contract` plus canonical
   `wire_contract_sha256`, bound into each artifact record; and
 - wire schema 13 with 12 logical actions and per-action timeout modes.
