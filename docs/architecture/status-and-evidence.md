@@ -17,7 +17,75 @@ runtime. Each has a different evidence source.
 | Runtime readiness | Provider-free evidence that the selected package and managed boundary are callable for the reported contracts. | A guarantee that provider authentication, quota, or a future request will succeed. |
 | Invocation result | The typed outcome of one bounded request. | General availability, permission to retry with wider authority, or merge approval. |
 
-## Current snapshot — v8.0.0
+## Current snapshot — v8.0.2
+
+The signed annotated v8.0.2 tag object `0495066ee6dce91d8b16560cc1be72c1cbc8e7e7` identifies public commit `b3fa4023cb64c62b965ddde1f49b93fa5d2ccb33`.
+GitHub published the release at 2026-12-08T04:09:35Z. The archive matched its
+checksum file, an independent rebuild from the signed tag, and the package
+used for staged qualification, byte for byte.
+[`v8.0.2` release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.2)
+· [Release review](https://github.com/sumitake/agent-collab/pull/262)
+· [Changelog](https://github.com/sumitake/agent-collab/pull/263)
+
+| Asset | SHA-256 |
+| --- | --- |
+| `agent-collab-v8.0.2.spdx.json` | `fa293cf12775a4e35d5aa5187648b073838c5ecb4a4c5c9968f8b82694263527` |
+| `agent-collab.v8.0.2.plugin` | `7bf094959d36ddba3b8f699b2e3b2c03fa1e9855cc988b738575894721102806` |
+| `agent-collab.v8.0.2.plugin.sha256` | `3a40b58cc3321844acbc2191305d0471bd7a8b03b5d49bf6c94a37e6dac6faf8` |
+
+8.0.2 brings OpenCode Go reviews back. Signed runtime 5.2.2 selects the newest
+model OpenCode Go serves in the requested quality class for each lineage (Moonshot, Zhipu, Alibaba and
+DeepSeek), where 8.0.0 stopped with `current_model_unavailable`. It also
+relaunches the read-only model list, at most three times in one 15-second
+window, when OpenCode's own first start fails for concurrent plans on cold
+state. Wire schema 13, protocol 5, native contract 4 and manifest schema 4 are
+unchanged, and `verify_runtime_release.py` confirmed the signed, notarized
+bundles for both macOS architectures before tagging. Version 8.0.1 was merged
+to the source but never tagged or published. The project-estimation receipt
+is refreshed and bound to 8.0.2. All 275 public unit tests and 461 script
+tests passed.
+
+**Qualification before publication.** From the staged package, four
+concurrent OpenCode reviews (one per lineage) returned their fixture values on
+Apple Silicon and on native Intel, as did Codex review on both and Grok and
+Gemini architecture and Claude extraction on Apple Silicon. With fresh OpenCode
+state, four concurrent plans per round lost no model list in 12 plans on each
+architecture; the previous signed runtime lost it in 4 of 8.
+
+**Activation.** All 183 released files matched the Claude Code, Codex,
+Antigravity and Grok installations on Apple Silicon and Codex on native Intel.
+Claude Code picked up 8.0.2 through marketplace auto-update; Codex on both
+architectures upgraded its marketplace and added the plugin. Antigravity was
+installed from the verified package directory. Grok was uninstalled with its
+data kept and installed again at the signed tag; its registry records `v8.0.2`
+and the tagged commit. Package managers add their own metadata alongside
+released files, such as the marketplace fragment, which matches its blob at
+the tag.
+
+| Check | Result |
+| --- | --- |
+| Provider-free doctor | Every installation reported routing ready for 12 actions, the available native runtime and no legacy packages. |
+| Packaged Grok qualifier | Qualified from each Apple Silicon installation, with both fixture reads verified and cleanup confirmed. |
+| OpenCode | One attempt per lineage from the installed packages, run concurrently on Apple Silicon and on native Intel: Moonshot `kimi-k3.1-pro`, Zhipu `glm-5.4`, Alibaba `qwen3.7-plus` and DeepSeek `deepseek-v4-pro` returned their fixture values with cleanup confirmed. |
+| Other native execution | Codex review on both architectures, and Grok architecture, Gemini architecture and Claude extraction on Apple Silicon, returned their fixture values with cleanup confirmed. |
+
+These installation, readiness and invocation results were observed on the
+maintainer's machines and are kept in maintainer-held records that this
+repository does not publish. They are maintainer attestations in the package
+installation, runtime readiness and invocation result
+[evidence planes](#evidence-planes). Anyone can independently verify the
+signed tag, the release assets and their rebuild from the tag.
+
+### v8.0.2 closeout determinations
+
+| Surface | Determination |
+| --- | --- |
+| Root README and release evidence | Updated to the published 8.0.2 release, its assets, installations and checks. |
+| Handbook index, lifecycle, capabilities, repository and release, project estimation | Updated release references and the estimator receipt date. |
+| Claude participation, migration guide | Verified current at 8.0.2 (runtime 5.2.2 named in the release). |
+| Package README, generated skills, signed bundles and compiled changelog | Verified at the signed tag. |
+
+## Historical snapshot — v8.0.0
 
 The signed annotated v8.0.0 tag object `a1e6a6c70d4e782fa821c6fe0ae24eac41872685` identifies public commit `369498954a7000b8056f42da86aa808996312089`.
 GitHub published the release at 2026-12-05T19:01:34Z. The archive matched its
