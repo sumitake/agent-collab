@@ -297,7 +297,16 @@ newer release. A first lookup with no usable history reports missing evidence.
 Use one work unit per independently useful deliverable and `depends_on` only
 for actual ordering. Choose quality and effort for the work, and supply
 `context_size_estimate` / `output_size_estimate` in tokens when known.
-Omitting `deadline_ms` uses the runtime's default bound. Production provider
+Omitting `deadline_ms` uses the runtime's default bound. The coordinator
+instead applies a 30-minute inactivity default when a dispatched,
+maximum-effort request explicitly targets Gemini, because Gemini can reason
+quietly for minutes between progress events: across 966 successful native
+Gemini conversations the longest model step was 1,130 seconds. `deadline_ms`
+covers the whole envelope, so other units in the same request share it. An
+explicit value is always used as given. When a Gemini run fails or times out,
+its `agy_failure_observation` diagnostic names the retained output's
+`content_source`: `native_answer`, `raw_stdout` (native status, tool and usage
+records, not answer text) or `none`. Production provider
 work uses `admitted_progress_inactivity` for every listed logical action, so
 admitted progress renews the inactivity lease and active work is not killed by
 a strict elapsed timer. The client uses the full caller-selected interval to

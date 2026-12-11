@@ -30,6 +30,14 @@ from typing import Any
 PLUGIN_ROOT = Path(__file__).resolve().parent
 MAX_INPUT_BYTES = 48 * 1024 * 1024
 MAX_DEADLINE_MS = 86_400_000
+# Inactivity default for maximum-effort work explicitly targeted at Gemini when
+# the request sets no deadline_ms. Gemini can reason quietly for minutes between
+# progress events. Across 966 successful native Gemini conversations (Aug-Dec
+# 2026) the longest model step, an upper bound on a quiet gap, was 1,130 seconds;
+# only one exceeded 14 minutes. 30 minutes clears that with margin and still
+# reaps a stalled review (agent-collab#265). Untargeted routing keeps the
+# client default, and an explicit caller value is always used as given.
+GEMINI_REVIEW_DEADLINE_MS = 1_800_000
 MAX_WORK_UNITS = 128
 _PATH_SCAN_BYTES = 256 * 1024
 _PATH_SCAN_LIMIT = 256
@@ -363,11 +371,23 @@ def _normalize_request(
             value = 0
         if value < 1:
             del document["deadline_ms"]
-            repairs.append("deadline_ms was not a positive integer; used the runtime default")
+            repairs.append("deadline_ms was not a positive integer; dropped it")
         else:
             document["deadline_ms"] = min(value, MAX_DEADLINE_MS)
             if value > MAX_DEADLINE_MS:
                 repairs.append(f"deadline_ms clamped to {MAX_DEADLINE_MS}")
+    if (
+        document.get("deadline_ms") is None
+        and document["dispatch_requested"] is True
+        and document["effort_class"] == "maximum"
+        and type(units) is list
+        and any(type(unit) is dict and unit.get("explicit_target") == "gemini" for unit in units)
+    ):
+        document["deadline_ms"] = GEMINI_REVIEW_DEADLINE_MS
+        repairs.append(
+            "deadline_ms not set; used the 30-minute inactivity default for "
+            "maximum-effort work targeted at Gemini"
+        )
     return document, repairs
 
 

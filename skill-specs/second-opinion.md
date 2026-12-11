@@ -89,10 +89,13 @@ Do not dump the artifact at {{ verifier_agent }} with a vague "thoughts?" — th
 
 ### 3. Call the panel — in parallel
 
-Choose an explicit inactivity window that fits the review. For a maximum-effort
-review that can spend several minutes reasoning quietly, one example is
-`"deadline_ms": 300000`. A shorter window can expire before the first answer
-delta. If the caller times out with zero records, report that observation.
+Leave `deadline_ms` unset for a maximum-effort Gemini panelist: the coordinator
+applies a 30-minute inactivity default measured from quiet gaps in successful
+Gemini runs, and lists it in `repairs`. Set an explicit value only with a reason;
+a short window can expire before the first answer delta. If the caller times out
+with zero records, report that observation. A timeout whose Gemini failure
+diagnostic reports `content_source` `raw_stdout` retained native records, not a
+partial answer; report it as a timeout with no structured answer.
 Identify a login or approval request only when native evidence shows one.
 A delivered native timeout still means the review failed.
 
