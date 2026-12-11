@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-version: 8.0.2
+version: 8.0.3
 defaults:
   quality_profile: standard
   effort_class: standard

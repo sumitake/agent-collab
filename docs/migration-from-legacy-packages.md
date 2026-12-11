@@ -27,9 +27,9 @@ The provider-free report distinguishes active, installed, and cached legacy
 observations. Active retired packages block direct routing. Cache-only residue
 does not become an executable route.
 
-The 8.0.2 package targets signed and notarized runtime `5.2.2` for
+The 8.0.3 package targets signed and notarized runtime `5.2.3` for
 macOS arm64 and x86_64, with manifest schema 4, runtime protocol 5, native
-contract 4, and descriptor schema 13. It is published as v8.0.2; installation
+contract 4, and descriptor schema 13. It is published as v8.0.3; installation
 evidence is recorded separately in the architecture handbook. The generated manifest
 carries one top-level `wire_contract` and `wire_contract_sha256`. A mixed unit
 fails typed.
