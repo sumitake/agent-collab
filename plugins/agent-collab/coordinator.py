@@ -371,7 +371,7 @@ def _normalize_request(
             value = 0
         if value < 1:
             del document["deadline_ms"]
-            repairs.append("deadline_ms was not a positive integer; used the runtime default")
+            repairs.append("deadline_ms was not a positive integer; dropped it")
         else:
             document["deadline_ms"] = min(value, MAX_DEADLINE_MS)
             if value > MAX_DEADLINE_MS:

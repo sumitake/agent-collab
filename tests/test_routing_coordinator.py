@@ -360,8 +360,10 @@ class RoutingOnlyCoordinatorTests(unittest.TestCase):
                 self.assertTrue(any("30-minute" in item for item in repairs))
                 self.coordinator._load_client()._envelope_document(document, self._wire())
         # An invalid value is dropped first, then the same default applies.
-        document, _ = self._gemini_review(deadline_ms=0)
+        document, repairs = self._gemini_review(deadline_ms=0)
         self.assertEqual(document["deadline_ms"], 1_800_000)
+        self.assertFalse(any("runtime default" in item for item in repairs))
+        self.assertTrue(any("30-minute" in item for item in repairs))
 
     def test_explicit_deadline_and_other_requests_keep_their_bound(self) -> None:
         for override in (1100, 300000, 3_600_000):
