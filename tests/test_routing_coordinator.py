@@ -341,6 +341,55 @@ class RoutingOnlyCoordinatorTests(unittest.TestCase):
         document, _ = self.coordinator._normalize_request(request, wire, Path.cwd())
         self.assertEqual(document["work_units"][0]["gemini_model"], "live-catalog-fixture")
 
+    def _gemini_review(self, **top):
+        request = {"effort_class": "maximum", "dispatch_requested": True, "work_units": [{
+            "id": "review", "capability": "architecture.conceptual", "payload": "Review",
+            "explicit_target": "gemini",
+        }]}
+        request.update(top)
+        return self.coordinator._normalize_request(request, self._wire(), Path.cwd())
+
+    def test_maximum_effort_gemini_review_gets_a_finite_inactivity_default(self) -> None:
+        for target in ("gemini", "agy", "Google"):
+            with self.subTest(target=target):
+                document, repairs = self._gemini_review(work_units=[{
+                    "id": "review", "capability": "architecture.conceptual",
+                    "payload": "Review", "explicit_target": target,
+                }])
+                self.assertEqual(document["deadline_ms"], 1_800_000)
+                self.assertTrue(any("30-minute" in item for item in repairs))
+                self.coordinator._load_client()._envelope_document(document, self._wire())
+        # An invalid value is dropped first, then the same default applies.
+        document, _ = self._gemini_review(deadline_ms=0)
+        self.assertEqual(document["deadline_ms"], 1_800_000)
+
+    def test_explicit_deadline_and_other_requests_keep_their_bound(self) -> None:
+        for override in (1100, 300000, 3_600_000):
+            with self.subTest(override=override):
+                document, repairs = self._gemini_review(deadline_ms=override)
+                self.assertEqual(document["deadline_ms"], override)
+                self.assertFalse(any("30-minute" in item for item in repairs))
+        unchanged = (
+            {"effort_class": "standard"},
+            {"dispatch_requested": False},
+            {"work_units": [{"id": "r", "capability": "architecture.conceptual",
+                             "payload": "Review", "explicit_target": "codex"}]},
+            {"work_units": [{"id": "r", "capability": "architecture.conceptual",
+                             "payload": "Review"}]},
+        )
+        # deadline_ms is envelope-wide: a mixed panel shares the Gemini default.
+        document, _ = self._gemini_review(work_units=[
+            {"id": "g", "capability": "architecture.conceptual", "payload": "Review",
+             "explicit_target": "gemini"},
+            {"id": "c", "capability": "architecture.conceptual", "payload": "Review",
+             "explicit_target": "codex"},
+        ])
+        self.assertEqual(document["deadline_ms"], 1_800_000)
+        for change in unchanged:
+            with self.subTest(change=change):
+                document, _ = self._gemini_review(**change)
+                self.assertNotIn("deadline_ms", document)
+
     def test_correction_without_cwd_binds_a_worktree_of_the_callers_repository(self) -> None:
         wire = self._wire()
         with tempfile.TemporaryDirectory() as raw:
