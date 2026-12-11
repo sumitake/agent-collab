@@ -5,9 +5,9 @@ compatible hosts. The package pairs a routing-only public client with the
 co-packaged direct native runtime. Callers choose logical work; provider output
 remains opaque content for the calling agent to interpret.
 
-**agent-collab** (v8.0.2)
+**agent-collab** (v8.0.3)
 
-The 8.0.2 source pairs the public client with provider runtime 5.2.2.
+The 8.0.3 source pairs the public client with provider runtime 5.2.3.
 Current published release: **8.0.2**, with signed provider runtime 5.2.2.
 The v8.0.2 closeout is recorded in the dated evidence.
 [Release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.2)
@@ -20,18 +20,21 @@ machine-operational contract for the repository source. The dated
 records the completed publication and keeps repository, tag, release,
 installation, and readiness claims separate.
 
-## What's new - v8.0.2
+## What's new - v8.0.3
 
-OpenCode Go reviews run again. The runtime selects, for each OpenCode lineage
-(Moonshot, Zhipu, Alibaba and DeepSeek), the newest model that OpenCode Go
-serves in the requested quality class, instead of stopping before dispatch with `current_model_unavailable`.
-It no longer depends on the model list OpenCode 2.x stopped writing. The first
-planning request after the upgrade refreshes the public model catalog once.
-When several OpenCode plans start at once on a cold cache, the model list no
-longer comes back unavailable: OpenCode's own first start can fail for all but
-one of them, so the runtime starts the read-only model list again, at most
-three times within one 15-second window. The wire contract, protocol and
-manifest schema are unchanged.
+Maximum-effort Gemini reviews no longer depend on a guessed inactivity limit.
+Gemini can reason quietly for minutes between progress events, and short
+caller limits stopped reviews before any answer arrived. When a dispatched,
+maximum-effort request explicitly targets Gemini and sets no `deadline_ms`,
+the coordinator now applies a 30-minute inactivity default and lists it in
+`repairs`. The value comes from 966 measured successful Gemini runs, the
+longest quiet step 1,130 seconds. An explicit value is always used as given.
+
+Provider runtime 5.2.3 also says where a failed Gemini run's retained output
+came from. Its failure diagnostic carries `content_source`: `native_answer`,
+`raw_stdout` (native status, tool and usage records, not answer text) or
+`none`. Bytes, execution status and content labels are unchanged, and so are
+the wire contract, protocol and manifest schema.
 
 ## What ships
 
@@ -124,12 +127,12 @@ size-branded source or generated skill surface is supported.
 ## Runtime trust boundary
 
 The canonical workspace build owns the final binary and generated manifest.
-The 8.0.2 package carries the following runtime contract.
+The 8.0.3 package carries the following runtime contract.
 
 - manifest schema 4;
 - runtime protocol 5;
 - native manifest contract 4;
-- provider runtime version `5.2.2`;
+- provider runtime version `5.2.3`;
 - one top-level closed `wire_contract` plus canonical
   `wire_contract_sha256`, bound into each artifact record; and
 - wire schema 13 with 12 logical actions and per-action timeout modes.

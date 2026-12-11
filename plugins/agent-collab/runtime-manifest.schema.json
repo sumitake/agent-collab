@@ -169,7 +169,7 @@
           "entrypoint": {"const": "agent-collab-runtime"},
           "size": {"type": "integer", "minimum": 1, "maximum": 67108864},
           "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-          "provider_runtime_version": {"const": "5.2.2"},
+          "provider_runtime_version": {"const": "5.2.3"},
           "wire_contract_sha256": {"const": "b8842c3f7b5fc840f4992af05117ca9fd5712fffd9c91926d46926b7849debe8"},
           "files": {
             "type": "array",
