@@ -360,6 +360,9 @@ class RoutingOnlyCoordinatorTests(unittest.TestCase):
                 self.assertTrue(any("30-minute" in item for item in repairs))
                 self.coordinator._load_client()._envelope_document(document, self._wire())
         # An invalid value is dropped first, then the same default applies.
+        # A JSON null is an unset deadline, like omission.
+        document, _ = self._gemini_review(deadline_ms=None)
+        self.assertEqual(document["deadline_ms"], 1_800_000)
         document, repairs = self._gemini_review(deadline_ms=0)
         self.assertEqual(document["deadline_ms"], 1_800_000)
         self.assertFalse(any("runtime default" in item for item in repairs))

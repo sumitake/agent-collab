@@ -377,7 +377,7 @@ def _normalize_request(
             if value > MAX_DEADLINE_MS:
                 repairs.append(f"deadline_ms clamped to {MAX_DEADLINE_MS}")
     if (
-        "deadline_ms" not in document
+        document.get("deadline_ms") is None
         and document["dispatch_requested"] is True
         and document["effort_class"] == "maximum"
         and type(units) is list
