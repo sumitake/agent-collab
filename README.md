@@ -8,9 +8,9 @@ remains opaque content for the calling agent to interpret.
 **agent-collab** (v8.0.3)
 
 The 8.0.3 source pairs the public client with provider runtime 5.2.3.
-Current published release: **8.0.2**, with signed provider runtime 5.2.2.
-The v8.0.2 closeout is recorded in the dated evidence.
-[Release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.2)
+Current published release: **8.0.3**, with signed provider runtime 5.2.3.
+The v8.0.3 closeout is recorded in the dated evidence.
+[Release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.3)
 · [Dated evidence](docs/architecture/status-and-evidence.md)
 
 The human-first [architecture handbook](docs/architecture/README.md) explains
