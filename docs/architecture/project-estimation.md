@@ -19,7 +19,7 @@ consents to an output path.
 ## Current status
 
 The skill, helper, schemas, planning checkpoints, and release-verification
-source ship in the published v8.0.2 release. A governed, content-addressed
+source ship in the published v8.0.3 release. A governed, content-addressed
 bootstrap handoff is admitted from the frozen producer. It contains a supported
 enhancement duration hierarchy but no greenfield root and no published token,
 wait, rework, quota-delay, or marginal-cash metrics.
@@ -27,9 +27,9 @@ wait, rework, quota-delay, or marginal-cash metrics.
 This is production maintenance evidence in the explicit `bootstrap` state, not
 a promoted calibration claim. Its estimates are descriptive and never high
 confidence. The refreshed maintenance evidence is receipt-bound to the
-published 8.0.2 source; v6.2.0 remains the historical release that introduced
-the bootstrap. The 8.0.2 handoff has a receipt dated
-2026-12-08 that carries the 2026-10-19 calibration forward as last-good. Its
+published 8.0.3 source; v6.2.0 remains the historical release that introduced
+the bootstrap. The 8.0.3 handoff has a receipt dated
+2026-12-11 that carries the 2026-10-19 calibration forward as last-good. Its
 pricing snapshot covers every configured model record with current official
 prices; numeric quota contracts remain unknown. The
 receipt retains bootstrap calibration and coverage warnings and records the

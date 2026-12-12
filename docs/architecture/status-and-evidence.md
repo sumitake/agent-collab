@@ -17,7 +17,75 @@ runtime. Each has a different evidence source.
 | Runtime readiness | Provider-free evidence that the selected package and managed boundary are callable for the reported contracts. | A guarantee that provider authentication, quota, or a future request will succeed. |
 | Invocation result | The typed outcome of one bounded request. | General availability, permission to retry with wider authority, or merge approval. |
 
-## Current snapshot — v8.0.2
+## Current snapshot — v8.0.3
+
+The signed annotated v8.0.3 tag object `5e5d50916a82973c6355b8fd1754b5f50d3f44a3` identifies public commit `e068fa3219899ef6844b271f90bc303a5c419fe7`.
+GitHub published the release at 2026-12-11T23:58:29Z. The archive matched its
+checksum file and an independent rebuild from the signed tag, byte for byte.
+[`v8.0.3` release](https://github.com/sumitake/agent-collab/releases/tag/v8.0.3)
+· [Release review](https://github.com/sumitake/agent-collab/pull/267)
+· [Changelog](https://github.com/sumitake/agent-collab/pull/268)
+
+| Asset | SHA-256 |
+| --- | --- |
+| `agent-collab-v8.0.3.spdx.json` | `ba51a290d318c847eb090375249bd1c2259ab99882b53d03eee9c9a4a519a560` |
+| `agent-collab.v8.0.3.plugin` | `569b586ecf998435b63a8ccde976da05e6ed37b4b041b5459a9ca6102708a699` |
+| `agent-collab.v8.0.3.plugin.sha256` | `1a0a8e1315f6f8518963bff745486cc7b17aac757668cc5d90c6c49352dc2dc9` |
+
+8.0.3 fixes Gemini reviews that depended on a guessed inactivity limit
+([#265](https://github.com/sumitake/agent-collab/issues/265)). When a
+dispatched, maximum-effort request explicitly targets Gemini and sets no
+`deadline_ms`, the coordinator applies a 30-minute inactivity default and lists
+it in `repairs`. Signed runtime 5.2.3 adds `content_source` (`native_answer`,
+`raw_stdout` or `none`) to the Gemini failure observation, so a timeout whose
+retained output is native records is no longer read as partial answer text.
+Wire schema 13, protocol 5, native contract 4 and manifest schema 4 are
+unchanged, and `verify_runtime_release.py` confirmed the signed, notarized
+bundles for both macOS architectures before tagging. The project-estimation
+receipt is refreshed and bound to 8.0.3. All 277 public unit tests and 461
+script tests passed.
+
+**Qualification before publication.** From the staged package, Claude
+extraction, Gemini architecture (whose request listed the new 30-minute
+repair), Grok architecture and OpenCode Alibaba review returned their fixture
+values on Apple Silicon. The Intel bundle passed its native CI smoke and one
+Grok architecture canary under Rosetta. Codex review stopped before dispatch
+with `current_model_unavailable`, and OpenCode Moonshot, Zhipu and DeepSeek
+returned OpenCode internal error -32603; both conditions reproduced on the
+installed 8.0.2 at the same time, and neither carrier changed in this release.
+
+**Activation.** All 183 released files matched the Claude Code, Codex,
+Antigravity and Grok installations on Apple Silicon. Claude Code picked up
+8.0.3 through marketplace auto-update; Codex upgraded its marketplace and added
+the plugin. Antigravity was installed from the verified package directory.
+Grok was uninstalled with its data kept and installed again at the signed tag;
+its registry records `v8.0.3` and the tagged commit. The native Intel host was
+not reachable from the maintainer's network during this activation.
+
+| Check | Result |
+| --- | --- |
+| Provider-free doctor | Every installation reported routing ready for 12 actions, the available native runtime and no legacy packages. |
+| Packaged Grok qualifier | Qualified from the installed Claude Code package, with both fixture reads verified and cleanup confirmed. |
+| Native execution | Claude extraction, Gemini architecture and Grok architecture returned their fixture values with cleanup confirmed. The Gemini request listed the 30-minute repair. |
+| Not qualified this cycle | Codex review (`current_model_unavailable` before dispatch) and OpenCode review on all four lineages (internal error -32603 after dispatch). Both reproduced on 8.0.2 and are provider-side. |
+
+These installation, readiness and invocation results were observed on the
+maintainer's machines and are kept in maintainer-held records that this
+repository does not publish. They are maintainer attestations in the package
+installation, runtime readiness and invocation result
+[evidence planes](#evidence-planes). Anyone can independently verify the
+signed tag, the release assets and their rebuild from the tag.
+
+### v8.0.3 closeout determinations
+
+| Surface | Determination |
+| --- | --- |
+| Root README and release evidence | Updated to the published 8.0.3 release, its assets, installations and checks. |
+| Handbook index, lifecycle, capabilities, repository and release, project estimation | Updated release references and the estimator receipt date. |
+| Claude participation, migration guide | Verified current at 8.0.3 (runtime 5.2.3 named in the release). |
+| Package README, generated skills, signed bundles and compiled changelog | Verified at the signed tag. |
+
+## Historical snapshot — v8.0.2
 
 The signed annotated v8.0.2 tag object `0495066ee6dce91d8b16560cc1be72c1cbc8e7e7` identifies public commit `b3fa4023cb64c62b965ddde1f49b93fa5d2ccb33`.
 GitHub published the release at 2026-12-08T04:09:35Z. The archive matched its
