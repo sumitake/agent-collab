@@ -162,13 +162,25 @@ class CiSecurityContractTests(unittest.TestCase):
 
     def test_release_provisions_pinned_uv_before_schema_validation(self) -> None:
         text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
-        setup = text.index(
-            "astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7"
+        # Assert the release invariant instead of mirroring an action SHA.
+        # The repository-wide pin test checks every external action, while
+        # the workflow diff review governs which pinned revision is admitted.
+        build = re.search(
+            r"(?ms)^  build-release:\n(.*?)(?=^  [\w-]+:|\Z)", text
         )
-        version = text.index("version: '0.12.5'", setup)
-        validate = text.index("scripts/validate_runtime_manifest_schema.py", version)
-        self.assertLess(setup, version)
-        self.assertLess(version, validate)
+        self.assertIsNotNone(build, "release must have a build-release job")
+        job = build.group(1)
+        setup = re.search(
+            r"(?m)^      - uses: astral-sh/setup-uv@[0-9a-f]{40}[ \t]+# v[^\s]+$",
+            job,
+        )
+        self.assertIsNotNone(setup, "release must install uv from a pinned action")
+        step_end = job.index("\n      - ", setup.end())
+        step = job[setup.end():step_end]
+        self.assertRegex(step, r"(?m)^          version: '0\.12\.5'$")
+        self.assertNotRegex(step, r"(?m)^        if:")
+        validate = job.index("scripts/validate_runtime_manifest_schema.py")
+        self.assertLess(step_end, validate)
 
     def test_public_workflows_never_select_self_hosted_runners(self) -> None:
         for name, text in self._workflow_texts().items():
