@@ -12,6 +12,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -675,7 +676,7 @@ class TestMainCrossFlagComposition(unittest.TestCase):
         # Stub run_consistency + run_tag_check so we exercise just main()
         # composition without real file-system / git assertions.
         self._saved_run_consistency = crc.run_consistency
-        crc.run_consistency = lambda root: (True, ["PASS  fake consistency"])
+        crc.run_consistency = lambda root, *, source_only=False: (True, ["PASS  fake consistency"])
         self._saved_run_tag_check = crc.run_tag_check
         crc.run_tag_check = lambda root, tag: (True, [f"PASS  fake tag check ({tag})"])
 
@@ -711,12 +712,43 @@ class TestMainCrossFlagComposition(unittest.TestCase):
         self.assertIsNone(self._captured[0]["plugin"],
                           msg="legacy --against-ref alone should pass plugin=None")
 
+    def test_source_only_cannot_qualify_a_release_tag(self):
+        with self.assertRaises(SystemExit) as result:
+            crc.main(["--source-only", "--tag", "v2.0.0"])
+        self.assertEqual(result.exception.code, 2)
+
     def test_tag_only_skips_monotonicity(self):
         # --tag without --against-ref → run_monotonicity not invoked at all
         rc = crc.main(["--tag", "v-agent-collab-1.0.0"])
         self.assertEqual(rc, 0)
         self.assertEqual(len(self._captured), 0,
                          msg="--tag alone should NOT invoke run_monotonicity")
+
+
+class TestSourceOnlyQualification(unittest.TestCase):
+    def test_version_or_maintenance_change_requires_strict_qualification(self):
+        root = Path(".")
+        for base, current, changes, expected in (
+            ("8.0.3", "8.0.3", "", False),
+            ("8.0.3", "8.0.4", "", True),
+            ("8.0.3", "8.0.3", "plugins/agent-collab/project-estimation-data/maintenance-receipt.json", True),
+        ):
+            with (
+                self.subTest(base=base, current=current, changes=changes),
+                mock.patch.object(crc, "_git_show_version", return_value=base),
+                mock.patch.object(crc, "current_version", return_value=current),
+                mock.patch.object(crc, "_run_git", return_value=mock.Mock(returncode=0, stdout=changes)),
+            ):
+                self.assertEqual(crc._requires_release_qualification(root, "origin/main"), expected)
+
+    def test_unavailable_comparison_fails_closed(self):
+        with (
+            mock.patch.object(crc, "_git_show_version", return_value="8.0.3"),
+            mock.patch.object(crc, "current_version", return_value="8.0.3"),
+            mock.patch.object(crc, "_run_git", return_value=mock.Mock(returncode=1)),
+        ):
+            with self.assertRaises(crc.GitReadError):
+                crc._requires_release_qualification(Path("."), "origin/main")
 
 
 class TestSemverOrdering(unittest.TestCase):

@@ -67,6 +67,16 @@ count. The same admitted inputs produce byte-identical JSON. Prose remains
 inert; it is not interpreted as a path, URL, command, or source of missing
 structured fields.
 
+The staged source freshness correction (not an update to the immutable
+v8.0.3 release) makes the current UTC date authoritative for a new estimate:
+after day 60 the helper returns `calibration_expired` with no numeric
+estimate, and after day 90 current rates and numeric quotas become unpriced
+or unknown. The input documents and their digests remain unchanged. A
+historical recorded estimate can still be reconciled against actuals with
+separate execution-era and current pricing views. Source integrity can
+remain valid while the strict release-readiness check is blocked; this does
+not qualify the staged source or change an installed release.
+
 The public contracts live in
 `plugins/agent-collab/project-estimation-data/`. The implementation is
 `plugins/agent-collab/project_estimation.py`, and focused behavior is covered by

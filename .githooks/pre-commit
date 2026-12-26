@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pre-commit hook wrapper for release consistency verification (M11).
+# Pre-commit hook wrapper for source consistency verification (M11).
 #
 # Resolve the repository root from the INVOKING worktree (git runs hooks with
 # the working directory at the top of that worktree), never from this file's
@@ -17,4 +17,4 @@ if [ -z "$REPO_ROOT" ]; then
   echo "pre-commit: BLOCKED — cannot resolve the invoking worktree root (git rev-parse --show-toplevel failed)" >&2
   exit 1
 fi
-python3 "$REPO_ROOT/scripts/check_release_consistency.py"
+python3 "$REPO_ROOT/scripts/check_release_consistency.py" --source-only

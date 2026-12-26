@@ -93,8 +93,6 @@ class CiSecurityContractTests(unittest.TestCase):
             "python3 scripts/build_marketplace.py --check",
             "python3 scripts/build-changelog.py --dry-run",
             "python3 scripts/check_release_consistency.py",
-            "python3 scripts/build_plugin_archive.py",
-            "python3 scripts/build_release_evidence.py",
             "python3 scripts/check-public-export-safety.py --active-tree",
             "python3 scripts/secret_scan.py",
             "github.com/rhysd/actionlint/cmd/actionlint@v1.7.12",
@@ -104,6 +102,21 @@ class CiSecurityContractTests(unittest.TestCase):
             "if: always()",
         ):
             self.assertIn(token, text)
+
+    def test_source_checks_do_not_replace_strict_release_readiness(self) -> None:
+        ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+        release_consistency = (WORKFLOWS / "release-consistency.yml").read_text(encoding="utf-8")
+        readiness = release_consistency.split("  release-readiness:\n", 1)[1]
+        self.assertIn("run: python3 scripts/check_release_consistency.py\n", readiness)
+        self.assertIn("python3 scripts/build_plugin_archive.py", readiness)
+        self.assertIn("python3 scripts/build_release_evidence.py", readiness)
+        self.assertNotIn("release-readiness:", ci)
+        self.assertNotIn("--source-only", readiness)
+        self.assertIn("needs: [python, contracts]", ci)
+        self.assertIn("python3 scripts/check_release_consistency.py --source-only", ci)
+        release = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        self.assertNotIn("--source-only", release)
+        self.assertIn("scripts/verify_project_estimation_maintenance.py", release)
 
     def test_codeql_is_scheduled_extended_python_analysis(self) -> None:
         text = (WORKFLOWS / "codeql.yml").read_text(encoding="utf-8")
@@ -162,13 +175,25 @@ class CiSecurityContractTests(unittest.TestCase):
 
     def test_release_provisions_pinned_uv_before_schema_validation(self) -> None:
         text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
-        setup = text.index(
-            "astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7"
+        # Assert the release invariant instead of mirroring an action SHA.
+        # The repository-wide pin test checks every external action, while
+        # the workflow diff review governs which pinned revision is admitted.
+        build = re.search(
+            r"(?ms)^  build-release:\n(.*?)(?=^  [\w-]+:|\Z)", text
         )
-        version = text.index("version: '0.12.5'", setup)
-        validate = text.index("scripts/validate_runtime_manifest_schema.py", version)
-        self.assertLess(setup, version)
-        self.assertLess(version, validate)
+        self.assertIsNotNone(build, "release must have a build-release job")
+        job = build.group(1)
+        setup = re.search(
+            r"(?m)^      - uses: astral-sh/setup-uv@[0-9a-f]{40}[ \t]+# v[^\s]+$",
+            job,
+        )
+        self.assertIsNotNone(setup, "release must install uv from a pinned action")
+        step_end = job.index("\n      - ", setup.end())
+        step = job[setup.end():step_end]
+        self.assertRegex(step, r"(?m)^          version: '0\.12\.5'$")
+        self.assertNotRegex(step, r"(?m)^        if:")
+        validate = job.index("scripts/validate_runtime_manifest_schema.py")
+        self.assertLess(step_end, validate)
 
     def test_public_workflows_never_select_self_hosted_runners(self) -> None:
         for name, text in self._workflow_texts().items():

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from datetime import date
+from functools import partial
 import hashlib
 import importlib.util
 import io
@@ -79,6 +80,7 @@ class ProducerByteContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.estimator = _load("bootstrap_estimator", PLUGIN / "project_estimation.py")
+        cls.estimator.estimate = partial(cls.estimator.estimate, today=date(2026, 8, 21))
         cls.verifier = _load("bootstrap_verifier", ROOT / "scripts" / "verify_project_estimation_maintenance.py")
         cls.archive = _load("bootstrap_archive", ROOT / "scripts" / "build_plugin_archive.py")
 
@@ -158,8 +160,8 @@ class ProducerByteContractTests(unittest.TestCase):
             self.assertFalse(ok)
             self.assertTrue(any("canonical" in line or "inventory" in line for line in lines), lines)
 
-    def test_current_maintenance_is_admitted_for_the_release_version(self) -> None:
-        ok, lines = self.verifier.verify_maintenance(
+    def test_current_maintenance_has_integrity_for_the_source_version(self) -> None:
+        ok, lines = self.verifier.verify_source_maintenance(
             ROOT, expected_version="8.0.3"
         )
         self.assertTrue(ok, lines)

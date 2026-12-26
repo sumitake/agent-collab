@@ -22,7 +22,7 @@ Describe the user-visible outcome and why it belongs in the public policy/client
   6. `scripts/skill-build-config.json` — the **nested** `skill_version` inside the package block, not a new top-level key → then re-run `python3 scripts/build_skills.py`, which rewrites every generated `SKILL.md`
   7. a `changelog.d/` fragment naming `agent-collab X.Y.Z`
 
-  The generated `CHANGELOG.md` is **not** one of them — at PR time the version requirement is met by that fragment, so a content PR can bump without touching a release-only file. Run `python3 scripts/check_release_consistency.py` and the test suite; between them they name any surface you missed.
+  The generated `CHANGELOG.md` is **not** one of them — at PR time the version requirement is met by that fragment, so a content PR can bump without touching a release-only file. Run `python3 scripts/check_release_consistency.py --source-only` and the test suite; between them they name any surface you missed.
 
 ## Verification
 
@@ -33,7 +33,7 @@ List the exact deterministic tests, schema/generation checks, secret scan, and p
 - [ ] `python3 scripts/build-changelog.py --check`
 - [ ] `python3 -m unittest discover -s tests -t . -v`
 - [ ] `python3 -m unittest discover -s scripts -p 'test_*.py' -v`
-- [ ] `python3 scripts/check_release_consistency.py`
+- [ ] `python3 scripts/check_release_consistency.py --source-only` (source integrity; release qualification separately requires the strict default check)
 - [ ] `python3 scripts/secret_scan.py`
 - [ ] `python3 scripts/check-public-export-safety.py --active-tree --history` (history
       mode covers refs reachable in the *local* clone; see the history-mode scope rule in

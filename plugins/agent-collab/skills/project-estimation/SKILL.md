@@ -47,7 +47,18 @@ Run only the packaged offline helper, with explicit validated JSON inputs:
 python3 "<plugin-root>/project_estimation.py" estimate --request REQUEST.json --prior PRIOR.json --pricing PRICING.json --quota QUOTA.json
 ```
 
-Use `reconcile` with verified actual evidence after completion. Never make a
+Use the actual current UTC date for a new estimate. A request's as-of date
+does not extend the admitted calibration's 60-day validity. If it has
+expired, return `estimate_unavailable: calibration_expired` with no
+quantiles and continue planning without an empirical number. Current pricing
+and numeric quota evidence older than 90 days since the last successful
+official retrieval contribute no rates or capacity; report unpriced or
+unknown and retain the original retrieval date.
+
+Use `reconcile` with verified actual evidence after completion. Historical
+reconciliation can compare an existing recorded estimate even after the
+calibration expires; separately supplied execution-era pricing is never
+presented as today's rate. Never make a
 provider call, scrape prices, infer a labor rate, or write a project file as a
 side effect of an ordinary estimate.
 
