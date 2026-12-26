@@ -15,7 +15,7 @@ import sys
 import tempfile
 import tarfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -271,7 +271,10 @@ class MaintenanceVerifierTests(unittest.TestCase):
         return self.verifier.verify_maintenance(self.root, expected_version=VERSION, today=TODAY)
 
     def test_complete_task7_fixture_and_day_60_pass(self) -> None:
-        ok, lines = self.check(generated="2026-06-21")
+        data = _fixture(self.root)
+        _chronology_fixture(data, collection="2026-06-21", source="2026-06-21",
+                            original="2026-06-21", generated="2026-08-20")
+        ok, lines = self.verifier.verify_maintenance(self.root, expected_version=VERSION, today=TODAY)
         self.assertTrue(ok, lines)
 
     def test_shared_public_semantic_validators_are_each_called_once(self) -> None:
@@ -288,10 +291,49 @@ class MaintenanceVerifierTests(unittest.TestCase):
         quota.assert_called_once()
 
     def test_day_61_fails_closed(self) -> None:
-        _fixture(self.root, generated="2026-06-20")
-        ok, lines = self.verifier.verify_maintenance(self.root, expected_version=VERSION, today=TODAY)
+        _fixture(self.root)
+        ok, lines = self.verifier.verify_maintenance(self.root, expected_version=VERSION,
+                                                     today=TODAY + timedelta(days=61))
         self.assertFalse(ok)
         self.assertTrue(any("60" in line or "calibration" in line for line in lines), lines)
+
+    def test_source_integrity_expiration_only_never_admits_archive_snapshot(self) -> None:
+        data = _fixture(self.root)
+        for age in (59, 60, 61):
+            with self.subTest(age=age):
+                today = TODAY + timedelta(days=age)
+                ok, lines = self.verifier.verify_source_maintenance(self.root, expected_version=VERSION, today=today)
+                self.assertTrue(ok, lines)
+                self.assertEqual(any("BLOCKED RELEASE" in line for line in lines), age > 60)
+                strict, _ = self.verifier.verify_maintenance(self.root, expected_version=VERSION, today=today)
+                self.assertEqual(strict, age <= 60)
+                _, _, snapshot = self.verifier._verify_maintenance(self.root, expected_version=VERSION, today=today, source_only=True)
+                self.assertIsNone(snapshot)
+        old = TODAY + timedelta(days=61)
+        with self.assertRaisesRegex(ValueError, "freshness"):
+            self.verifier.admit_maintenance(self.root, expected_version=VERSION, today=old)
+        # Expiration must never mask corruption or malformed content.
+        aggregate = json.loads((data / "aggregate-prior.json").read_text())
+        aggregate["policy_version"] = "tampered"
+        _write_json(data / "aggregate-prior.json", aggregate)
+        self.assertFalse(self.verifier.verify_source_maintenance(self.root, expected_version=VERSION, today=old)[0])
+
+    def test_source_rejects_receipt_already_expired_at_issuance(self) -> None:
+        data = _fixture(self.root)
+        _chronology_fixture(data, collection="2026-06-20", source="2026-06-20",
+                            original="2026-06-20", generated="2026-08-20")
+        self.assertFalse(self.verifier.verify_source_maintenance(self.root, expected_version=VERSION, today=TODAY)[0])
+
+    def test_source_reports_expired_provider_evidence_but_not_initial_invalidity(self) -> None:
+        data = _fixture(self.root)
+        for age in (89, 90, 91):
+            today = TODAY + timedelta(days=age)
+            ok, lines = self.verifier.verify_source_maintenance(self.root, expected_version=VERSION, today=today)
+            self.assertTrue(ok, lines)
+            self.assertEqual(any("official evidence is stale" in line for line in lines), age > 90)
+        # Expired at issuance: no source-only exception.
+        _rebind(data, provider_date="2026-05-21")
+        self.assertFalse(self.verifier.verify_source_maintenance(self.root, expected_version=VERSION, today=TODAY)[0])
 
     def test_default_clock_uses_utc_at_negative_offset_day_boundary(self) -> None:
         _fixture(self.root, generated="2026-08-25")

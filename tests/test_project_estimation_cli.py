@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import importlib.util
 import errno
+from datetime import date
 import os
 import subprocess
 import sys
@@ -131,9 +132,12 @@ class EstimatorCliTests(unittest.TestCase):
     def test_reconcile_output_requires_actual_consent(self):
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
-            estimate = subprocess.run(self._command(FIXTURES / "request-enhancement.json"), capture_output=True, text=True, check=True)
+            module = _load()
+            estimate = module.estimate(*(json.loads((FIXTURES / name).read_text()) for name in
+                ("request-enhancement.json", "prior-small.json", "pricing-small.json", "quota-small.json")),
+                today=date(2026, 8, 21))
             prior_result = root / "result.json"
-            prior_result.write_text(estimate.stdout, encoding="utf-8")
+            prior_result.write_text(json.dumps(estimate), encoding="utf-8")
             actual = root / "actual.json"
             actual.write_text(json.dumps({
                 "schema_version": 1, "completion_boundary": "merged",

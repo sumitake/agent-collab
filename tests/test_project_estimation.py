@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import copy
+from datetime import date, timedelta
+from functools import partial
 import hashlib
 import importlib.util
 import json
@@ -24,6 +26,10 @@ def _load():
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
+    # These checked-in compatibility fixtures model a historical as-of date.
+    # Freeze the explicit test clock, never the executable CLI's UTC clock.
+    module.estimate = partial(module.estimate, today=date(2026, 8, 21))
+    module.reconcile = partial(module.reconcile, today=date(2026, 8, 21))
     return module
 
 
@@ -312,6 +318,80 @@ class ValidatorTests(unittest.TestCase):
         actual["summed_agent_runtime_seconds"] = 6000
         with self.assertRaisesRegex(module.EstimationError, "calendar"):
             module.validate_actual(actual)
+
+
+class FreshnessTests(unittest.TestCase):
+    def test_calibration_day_59_60_61_and_backdated_request(self):
+        module = _load()
+        request = _json("request-enhancement.json")
+        inputs = [_json(n) for n in ("prior-small.json", "pricing-small.json", "quota-small.json")]
+        origin = date.fromisoformat(inputs[0]["generated_date"])
+        for days in (59, 60):
+            result = module.estimate(request, *inputs, today=origin + timedelta(days=days))
+            self.assertIn("headline", result)
+            self.assertEqual(result["headline"]["calibration"]["age_days"], days)
+        result = module.estimate(request, *inputs, today=origin + timedelta(days=61))
+        self.assertEqual(result["estimate_unavailable"], "calibration_expired")
+        self.assertNotIn("headline", result)
+        self.assertNotIn("detail", result)
+
+    def test_provider_day_89_90_91_never_uses_expired_values(self):
+        module = _load()
+        request = _json("request-enhancement.json")
+        prior, pricing, quota = [_json(n) for n in ("prior-small.json", "pricing-small.json", "quota-small.json")]
+        origin = date.fromisoformat(pricing["retrieved_date"])
+        # A fresh calibration with independently aging official snapshots.
+        new_date = (origin + timedelta(days=59)).isoformat()
+        prior["generated_date"] = new_date
+        for node in prior["nodes"]:
+            node["generated_date"] = new_date
+        request["as_of_date"] = new_date
+        for days in (89, 90):
+            result = module.estimate(request, prior, pricing, quota, today=origin + timedelta(days=days))
+            self.assertEqual(result["headline"]["pricing"]["aggregate_state"], "official")
+        result = module.estimate(request, prior, pricing, quota, today=origin + timedelta(days=91))
+        self.assertEqual(result["headline"]["pricing"]["aggregate_state"], "unpriced")
+        self.assertEqual(result["headline"]["pricing"]["providers"][0]["last_successful_official_retrieval_date"], origin.isoformat())
+        self.assertEqual(result["headline"]["api_equivalent_cost_current"]["known_basis_points"], 0)
+        self.assertEqual(result["headline"]["api_equivalent_cost_current"]["known_microusd"], {"p50": None, "p80": None, "p95": None})
+        self.assertEqual(result["headline"]["evidence_coverage"]["quota_basis_points"], 0)
+        self.assertEqual(pricing["providers"]["provider-a"]["status"], "official")
+
+    def test_stale_fallback_age_uses_original_official_date(self):
+        module = _load()
+        request = _json("request-enhancement.json")
+        prior, pricing, quota = [_json(n) for n in ("prior-small.json", "pricing-small.json", "quota-small.json")]
+        original = date.fromisoformat(pricing["retrieved_date"])
+        recent = (original + timedelta(days=59)).isoformat()
+        prior["generated_date"] = recent
+        for node in prior["nodes"]:
+            node["generated_date"] = recent
+        request["as_of_date"] = recent
+        for snapshot in (pricing, quota):
+            snapshot.update({"retrieved_date": recent, "operator_notification_required": True, "uncertainty_basis_points": 1000})
+            row = snapshot["providers"]["provider-a"]
+            row.update({"status": "estimated_stale", "retrieved_date": recent,
+                        "original_last_good_date": original.isoformat(), "failure_class": "refresh_unavailable"})
+        day90 = module.estimate(request, prior, pricing, quota, today=original + timedelta(days=90))
+        day91 = module.estimate(request, prior, pricing, quota, today=original + timedelta(days=91))
+        self.assertEqual(day90["headline"]["pricing"]["aggregate_state"], "estimated_stale")
+        self.assertEqual(day91["headline"]["pricing"]["aggregate_state"], "unpriced")
+        self.assertEqual(day91["headline"]["evidence_coverage"]["quota_basis_points"], 0)
+        self.assertEqual(day91["headline"]["pricing"]["providers"][0]["last_successful_official_retrieval_date"], original.isoformat())
+
+    def test_historic_reconciliation_preserves_explicit_execution_era_not_stale_current_price(self):
+        module = _load()
+        request = _json("request-enhancement.json")
+        prior, pricing, quota = [_json(n) for n in ("prior-small.json", "pricing-small.json", "quota-small.json")]
+        prior_result = module.estimate(request, prior, pricing, quota)
+        actual = _actual()
+        actual["execution_era_pricing"] = pricing
+        today = date.fromisoformat(pricing["retrieved_date"]) + timedelta(days=91)
+        result = module.reconcile(prior_result, actual, pricing, today=today)
+        self.assertEqual(result["cost_views"]["current_api_equivalent"]["known_basis_points"], 0)
+        self.assertIsNone(result["cost_views"]["current_api_equivalent"]["known_microusd"])
+        self.assertEqual(result["cost_views"]["execution_era_api_equivalent"]["known_basis_points"], 10000)
+        self.assertEqual(result["duration_errors"]["focused"]["status"], "comparable")
 
 
 class ProjectionAndHierarchyTests(unittest.TestCase):

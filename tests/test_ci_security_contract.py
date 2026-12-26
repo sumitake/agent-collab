@@ -93,8 +93,6 @@ class CiSecurityContractTests(unittest.TestCase):
             "python3 scripts/build_marketplace.py --check",
             "python3 scripts/build-changelog.py --dry-run",
             "python3 scripts/check_release_consistency.py",
-            "python3 scripts/build_plugin_archive.py",
-            "python3 scripts/build_release_evidence.py",
             "python3 scripts/check-public-export-safety.py --active-tree",
             "python3 scripts/secret_scan.py",
             "github.com/rhysd/actionlint/cmd/actionlint@v1.7.12",
@@ -104,6 +102,21 @@ class CiSecurityContractTests(unittest.TestCase):
             "if: always()",
         ):
             self.assertIn(token, text)
+
+    def test_source_checks_do_not_replace_strict_release_readiness(self) -> None:
+        ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+        release_consistency = (WORKFLOWS / "release-consistency.yml").read_text(encoding="utf-8")
+        readiness = release_consistency.split("  release-readiness:\n", 1)[1]
+        self.assertIn("run: python3 scripts/check_release_consistency.py\n", readiness)
+        self.assertIn("python3 scripts/build_plugin_archive.py", readiness)
+        self.assertIn("python3 scripts/build_release_evidence.py", readiness)
+        self.assertNotIn("release-readiness:", ci)
+        self.assertNotIn("--source-only", readiness)
+        self.assertIn("needs: [python, contracts]", ci)
+        self.assertIn("python3 scripts/check_release_consistency.py --source-only", ci)
+        release = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        self.assertNotIn("--source-only", release)
+        self.assertIn("scripts/verify_project_estimation_maintenance.py", release)
 
     def test_codeql_is_scheduled_extended_python_analysis(self) -> None:
         text = (WORKFLOWS / "codeql.yml").read_text(encoding="utf-8")

@@ -53,23 +53,7 @@ jobs:
           python3 scripts/build_skills.py --check
           python3 scripts/build_marketplace.py --check
           python3 scripts/build-changelog.py --dry-run >/dev/null
-          python3 scripts/check_release_consistency.py
-      - name: Rehearse policy archive and release evidence
-        run: |
-          set -euo pipefail
-          TMPDIR_RELEASE="$(mktemp -d)"
-          VERSION="$(python3 -c 'import json; print(json.load(open("plugins/agent-collab/.claude-plugin/plugin.json"))["version"])')"
-          ARCHIVE="$TMPDIR_RELEASE/agent-collab v${VERSION}.plugin"
-          python3 scripts/build_plugin_archive.py --output "$ARCHIVE"
-          python3 scripts/build_release_evidence.py \
-            --archive "$ARCHIVE" \
-            --version "$VERSION" \
-            --created 2026-07-12T00:00:00Z \
-            --sbom "$TMPDIR_RELEASE/agent-collab-v${VERSION}.spdx.json" \
-            --checksum "$ARCHIVE.sha256"
-          (cd "$TMPDIR_RELEASE" && shasum -a 256 -c "agent-collab v${VERSION}.plugin.sha256")
-          python3 -m json.tool \
-            "$TMPDIR_RELEASE/agent-collab-v${VERSION}.spdx.json" >/dev/null
+          python3 scripts/check_release_consistency.py --source-only
       - name: Validate repository JSON
         run: |
           find . -path './.git' -prune -o -type f -name '*.json' -print0 |

@@ -21,7 +21,8 @@ release-time snapshot verified separately against its tag/archive; this script
 does not assert its current repository narrative or validate handbook prose.
 
 Modes (combinable):
-  (default)            consistency check across the files above
+  (default)            consistency and current release-qualification check
+  --source-only        integrity and version checks; expiration is reported as release blocked
   --against-ref REF    additionally assert plugin.json version >= REF's version
   --tag TAG            additionally assert TAG resolves to the plugin.json version
 
@@ -333,7 +334,7 @@ def current_version(root: Path) -> str | None:
     return plugin_version(root, PLUGIN)
 
 
-def run_consistency(root: Path) -> tuple[bool, list[str]]:
+def run_consistency(root: Path, *, source_only: bool = False) -> tuple[bool, list[str]]:
     """Assert host manifests, marketplaces, changelog, and READMEs agree."""
     expected = current_version(root)
     if not expected:
@@ -342,10 +343,9 @@ def run_consistency(root: Path) -> tuple[bool, list[str]]:
     ok = True
 
     try:
-        from verify_project_estimation_maintenance import verify_maintenance
-        maintenance_ok, maintenance_lines = verify_maintenance(
-            root, expected_version=expected
-        )
+        from verify_project_estimation_maintenance import verify_maintenance, verify_source_maintenance
+        verifier = verify_source_maintenance if source_only else verify_maintenance
+        maintenance_ok, maintenance_lines = verifier(root, expected_version=expected)
     except (ImportError, OSError, ValueError) as error:
         maintenance_ok = False
         maintenance_lines = [f"FAIL  project-estimation maintenance verifier unavailable: {error}"]
@@ -709,6 +709,20 @@ def run_tag_check(root: Path, tag: str) -> tuple[bool, list[str]]:
     return True, [f"PASS  tag '{tag}' matches {target_plugin}/plugin.json version {target_version}"]
 
 
+def _requires_release_qualification(root: Path, ref: str) -> bool:
+    """New package versions or maintenance data never use the source exception."""
+    if _git_show_version(root, ref) != current_version(root):
+        return True
+    data = f"plugins/{PLUGIN}/project-estimation-data"
+    files = [f"{data}/{name}" for name in ("aggregate-prior.json", "pricing-snapshot.json",
+                                          "quota-snapshot.json", "maintenance-receipt.json",
+                                          "operator-notification.json")]
+    changed = _run_git(root, "diff", "--name-only", ref, "--", *files)
+    if changed.returncode:
+        raise GitReadError(f"cannot compare maintenance artifacts against {ref}")
+    return bool(changed.stdout.strip())
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="agent-collab canonical release-version consistency check")
@@ -716,10 +730,23 @@ def main(argv: list[str] | None = None) -> int:
                     help="also assert plugin.json version >= REF's version")
     ap.add_argument("--tag", metavar="TAG",
                     help="also assert TAG resolves to the plugin.json version")
+    ap.add_argument("--source-only", action="store_true",
+                    help="verify source integrity; report expired release evidence without admitting it")
     args = ap.parse_args(argv)
+    if args.source_only and args.tag:
+        ap.error("--source-only cannot be used with a release tag")
 
     root = repo_root()
-    ok, lines = run_consistency(root)
+    source_only = args.source_only
+    if source_only and args.against_ref:
+        try:
+            if _requires_release_qualification(root, args.against_ref):
+                print("Version or maintenance data changed; requiring current release evidence.")
+                source_only = False
+        except GitReadError as error:
+            print(f"FAIL  {error}")
+            return 1
+    ok, lines = run_consistency(root, source_only=source_only)
     # Cross-flag composition (added 2026-05-25 Phase 1b release-tag follow-up
     # cycle 2): when BOTH --tag and --against-ref are provided, the tag's
     # plugin name flows into run_monotonicity so non-regression is asserted
@@ -740,8 +767,9 @@ def main(argv: list[str] | None = None) -> int:
         lines += t_lines
 
     print("\n".join(lines))
-    print("RESULT:", "OK - release versions are consistent"
-          if ok else "FAIL - release-version drift detected")
+    print("RESULT:", ("OK - source versions and integrity are consistent; not release qualification"
+                      if source_only else "OK - release versions and maintenance are consistent")
+          if ok else "FAIL - release-version drift or invalid maintenance evidence")
     return 0 if ok else 1
 
 

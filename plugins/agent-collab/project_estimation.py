@@ -545,6 +545,30 @@ def validate_pricing(value: object) -> dict[str, object]: return _validate_snaps
 def validate_quota(value: object) -> dict[str, object]: return _validate_snapshot(value, "quota")
 
 
+def _utc_today() -> _datetime.date:
+    return _datetime.datetime.now(_datetime.timezone.utc).date()
+
+
+def _snapshot_for_use(snapshot: Mapping[str, object], today: _datetime.date) -> dict[str, object]:
+    """Derive availability from real age without altering admitted input bytes.
+
+    The original snapshot and its digest remain evidence. An expired provider
+    contributes neither rates nor quota records, and its last official date is
+    retained for reporting, not turned into a fresh retrieval.
+    """
+    if _datetime.date.fromisoformat(str(snapshot["retrieved_date"])) > today:
+        raise EstimationError("snapshot retrieval date is in the future")
+    providers = {}
+    for name, provider in snapshot["providers"].items():
+        if provider["status"] in {"official", "estimated_stale"}:
+            last = _datetime.date.fromisoformat(str(provider["last_successful_official_date"]))
+            if (today - last).days > 90:
+                providers[name] = {**provider, "status": "unpriced" if snapshot["kind"] == "pricing" else "unknown", "values": []}
+                continue
+        providers[name] = provider
+    return {**snapshot, "providers": providers}
+
+
 def validate_actual(value: object) -> dict[str, object]:
     fields = {"schema_version", "completion_boundary", "focused_agent_wall_clock_seconds", "calendar_elapsed_seconds", "summed_agent_runtime_seconds", "token_usage", "wait_decomposition", "actual_marginal_cash", "execution_era_pricing", "persistence_consent"}
     row = _exact(_admit_document(value, "actual"), fields, "actual", fields - {"execution_era_pricing"})
@@ -838,8 +862,12 @@ def _identities(request: Mapping[str, object], prior: Mapping[str, object], pric
     return {"schema_version": 2, "result_kind": "estimate", "estimator_method_version": "empirical-sim-v2", "scope_hash": artifact_scope_hash(request), "prior_sha256": hashlib.sha256(_canonical(prior)).hexdigest(), "pricing_sha256": hashlib.sha256(_canonical(pricing)).hexdigest(), "quota_sha256": hashlib.sha256(_canonical(quota)).hexdigest(), "seed": request.get("seed", prior["seed"]), "simulation_count": SIMULATION_COUNT, "generated_date": request["as_of_date"], "source_cutoff_date": prior["source_cutoff_date"]}
 
 
-def estimate(request: Mapping[str, object], prior: Mapping[str, object], pricing: Mapping[str, object], quota: Mapping[str, object]) -> dict[str, object]:
+def estimate(request: Mapping[str, object], prior: Mapping[str, object], pricing: Mapping[str, object], quota: Mapping[str, object],
+             *, today: _datetime.date | None = None) -> dict[str, object]:
+    today = today or _utc_today()
     request2 = validate_request(request); prior2 = validate_aggregate(prior); pricing2 = validate_pricing(pricing); quota2 = validate_quota(quota)
+    if _datetime.date.fromisoformat(str(request2["as_of_date"])) > today:
+        raise EstimationError("request as_of_date is in the future")
     if any(provider["status"] == "review_required" for provider in pricing2["providers"].values()): raise EstimationError("pricing contains review_required evidence")
     for name, date_value in (("aggregate generation", prior2["generated_date"]), ("pricing snapshot", pricing2["retrieved_date"]), ("quota snapshot", quota2["retrieved_date"])):
         if str(date_value) > str(request2["as_of_date"]):
@@ -848,6 +876,11 @@ def estimate(request: Mapping[str, object], prior: Mapping[str, object], pricing
     if not request2["phases"]:
         result = {**identities, "estimate_unavailable": "insufficient_scope", "labels": dict(_LABELS)}
         return validate_result(result)
+    calibration_age = (today - _datetime.date.fromisoformat(str(prior2["generated_date"]))).days
+    if calibration_age > 60:
+        return validate_result({**identities, "estimate_unavailable": "calibration_expired", "labels": dict(_LABELS)})
+    pricing2 = _snapshot_for_use(pricing2, today)
+    quota2 = _snapshot_for_use(quota2, today)
     resolution = _resolve_hierarchy(request2, prior2)
     if resolution is None:
         result = {**identities, "estimate_unavailable": "no_compatible_prior", "labels": dict(_LABELS)}
@@ -926,8 +959,6 @@ def estimate(request: Mapping[str, object], prior: Mapping[str, object], pricing
     dag_makespans = [schedule.makespan for schedule in schedules]
     p80_dag = _nearest(dag_makespans, 80); p80_index = min(range(SIMULATION_COUNT), key=lambda item: (abs(dag_makespans[item] - p80_dag), item))
     critical_path = schedules[p80_index].critical_path
-    calibration_age = (_datetime.date.fromisoformat(str(request2["as_of_date"])) - _datetime.date.fromisoformat(str(node["generated_date"]))).days
-    if calibration_age < 0: raise EstimationError("request as_of_date precedes calibration")
     uncertainty_drivers = []
     if allocated_any: uncertainty_drivers.append("overall_allocated")
     if missing_levels: uncertainty_drivers.append("hierarchy_backoff")
@@ -1269,7 +1300,7 @@ def validate_result(value: object) -> dict[str, object]:
         unavailable_fields = common | identities | {"estimate_unavailable"}
         available_fields = common | identities | {"headline", "detail"}
         if "estimate_unavailable" in row:
-            _exact(row, unavailable_fields, "result"); _enum(row["estimate_unavailable"], {"insufficient_scope", "no_compatible_prior"}, "result.estimate_unavailable")
+            _exact(row, unavailable_fields, "result"); _enum(row["estimate_unavailable"], {"insufficient_scope", "no_compatible_prior", "calibration_expired"}, "result.estimate_unavailable")
         else:
             _exact(row, available_fields, "result"); _validate_available_result(row)
         if row["estimator_method_version"] != "empirical-sim-v2": raise EstimationError("result estimator method is unsupported")
@@ -1325,7 +1356,9 @@ def _reprice_actual(actual: Mapping[str, object], pricing: Mapping[str, object],
     return {"known_microusd": known if known_quantity else None, "known_basis_points": coverage, "unpriced_basis_points": 10_000 - coverage}
 
 
-def reconcile(prior_result: Mapping[str, object], actual: Mapping[str, object], pricing: Mapping[str, object]) -> dict[str, object]:
+def reconcile(prior_result: Mapping[str, object], actual: Mapping[str, object], pricing: Mapping[str, object],
+              *, today: _datetime.date | None = None) -> dict[str, object]:
+    today = today or _utc_today()
     prior = validate_result(prior_result); actual2 = validate_actual(actual); pricing2 = validate_pricing(pricing)
     if prior["result_kind"] != "estimate" or "detail" not in prior: raise EstimationError("prior result must be an available estimate")
     duration_errors = {}
@@ -1335,9 +1368,16 @@ def reconcile(prior_result: Mapping[str, object], actual: Mapping[str, object], 
     for name, actual_field in (("operator", "operator_seconds"), ("vendor", "vendor_seconds"), ("quota", "quota_seconds")):
         planned = prior["detail"]["wait_decomposition_seconds"][name]["p50"]
         wait_errors[name] = _wait_error(planned, int(actual2["wait_decomposition"][actual_field]))
-    current_view = _reprice_actual(actual2, pricing2, prior)
+    current_view = _reprice_actual(actual2, _snapshot_for_use(pricing2, today), prior)
     execution = actual2.get("execution_era_pricing")
-    execution_view = _reprice_actual(actual2, execution, prior) if execution is not None else {"known_microusd": None, "known_basis_points": 0, "unpriced_basis_points": 10_000}
+    if execution is not None:
+        # Explicit execution-era evidence is not presented as current rates.
+        execution_day = _datetime.date.fromisoformat(str(execution["retrieved_date"]))
+        if execution_day > today:
+            raise EstimationError("execution-era pricing retrieval date is in the future")
+        execution_view = _reprice_actual(actual2, _snapshot_for_use(execution, execution_day), prior)
+    else:
+        execution_view = {"known_microusd": None, "known_basis_points": 0, "unpriced_basis_points": 10_000}
     planned_costs = prior["headline"]["api_equivalent_cost_current"]["known_microusd"]
     planned_cost = planned_costs["p50"]; planned_p95 = planned_costs["p95"]
     planned_coverage = int(prior["headline"]["api_equivalent_cost_current"]["known_basis_points"])
