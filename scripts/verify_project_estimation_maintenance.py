@@ -345,24 +345,33 @@ def _aggregate(value: object, *, release_hash: str, today: _datetime.date, recei
             raise ValueError("aggregate release binding does not match receipt")
 
 
-def _snapshot(value: object, *, kind: str, today: _datetime.date, threshold: int) -> tuple[dict[str, object], bool]:
+def _snapshot(value: object, *, kind: str, today: _datetime.date, threshold: int,
+              issued: _datetime.date | None = None, expired: list[str] | None = None
+              ) -> tuple[dict[str, object], bool]:
     validator = _PUBLIC_ESTIMATOR.validate_pricing if kind == "pricing" else _PUBLIC_ESTIMATOR.validate_quota
     result = validator(value)
     retrieved = _date(result["retrieved_date"], field=f"{kind}.retrieved_date")
     if retrieved > today:
         raise ValueError(f"{kind} retrieved date is in the future")
+    if issued is not None and retrieved > issued:
+        raise ValueError(f"{kind} retrieved date follows receipt issuance")
     unresolved = False; unresolved_share = 0
     providers = result["providers"]
     for provider, row in sorted(providers.items()):
         status = str(row["status"])
         share = int(row["material_share_basis_points"])
-        if status == "official":
-            if (today - _date(row["retrieved_date"], field="retrieved_date")).days > 90:
-                raise ValueError(f"{kind}.{provider} official evidence is stale")
-        elif status == "estimated_stale":
-            if (today - _date(row["original_last_good_date"], field="original_last_good_date")).days > 90:
-                raise ValueError(f"{kind}.{provider} stale evidence is expired")
-            unresolved = True
+        if status in {"official", "estimated_stale"}:
+            last = _date(row["last_successful_official_date"], field="last_successful_official_date")
+            # A receipt containing already-expired evidence was never valid.
+            if issued is not None and (issued - last).days > 90:
+                raise ValueError(f"{kind}.{provider} evidence was expired at receipt issuance")
+            if (today - last).days > 90:
+                message = (f"{kind}.{provider} official evidence is stale" if status == "official"
+                           else f"{kind}.{provider} stale evidence is expired")
+                if expired is None:
+                    raise ValueError(message)
+                expired.append(message)
+            unresolved |= status == "estimated_stale"
         else:
             if kind == "quota" and status not in {"unknown", "review_required"}:
                 raise ValueError("quota unresolved status is invalid for release")
@@ -437,10 +446,12 @@ def _notification(value: object, *, pricing: Mapping[str, object], quota: Mappin
 
 
 def _verify_maintenance(
-    root: Path, *, expected_version: str, today: _datetime.date | None = None
+    root: Path, *, expected_version: str, today: _datetime.date | None = None,
+    source_only: bool = False,
 ) -> tuple[bool, list[str], MaintenanceSnapshot | None]:
     today = today or _datetime.datetime.now(_datetime.timezone.utc).date()
     errors: list[str] = []
+    expired: list[str] = []
     fd: int | None = None
     try:
         fd = _open_dir_chain(root)
@@ -486,8 +497,10 @@ def _verify_maintenance(
         generated = _date(receipt["generated_date"], field="receipt.generated_date")
         source = _date(receipt["source_cutoff_date"], field="receipt.source_cutoff_date")
         collection = _date(receipt["collection_cutoff_date"], field="receipt.collection_cutoff_date")
-        if collection > original or source > original or original > generated or generated > today or (today - original).days > 60:
-            raise ValueError("calibration/source dates violate freshness policy")
+        if collection > original or source > original or original > generated or generated > today or (generated - original).days > 60:
+            raise ValueError("calibration/source dates violate freshness policy at receipt issuance")
+        if (today - original).days > 60:
+            expired.append("calibration/source dates violate freshness policy")
         if receipt["calibration_status"] not in {"fresh", "last_good"} or (receipt["calibration_status"] == "fresh" and (original != generated or receipt["calibration_source_receipt_sha256"] is not None)) or (receipt["calibration_status"] == "last_good" and receipt["calibration_source_receipt_sha256"] is None):
             raise ValueError("calibration status is inconsistent")
         if receipt["calibration_source_receipt_sha256"] is not None:
@@ -519,8 +532,8 @@ def _verify_maintenance(
         for name, document in (("pricing-snapshot.json", pricing_document), ("quota-snapshot.json", quota_document), ("aggregate-prior.json", aggregate_document)):
             if raw[name] != _canonical(document):
                 raise ValueError(f"{name} is not canonical JSON")
-        pricing, pricing_unresolved = _snapshot(pricing_document, kind="pricing", today=today, threshold=threshold)
-        quota, quota_unresolved = _snapshot(quota_document, kind="quota", today=today, threshold=threshold)
+        pricing, pricing_unresolved = _snapshot(pricing_document, kind="pricing", today=today, threshold=threshold, issued=generated, expired=expired)
+        quota, quota_unresolved = _snapshot(quota_document, kind="quota", today=today, threshold=threshold, issued=generated, expired=expired)
         if pricing["policy_version"] != receipt["pricing_policy_version"] or pricing["policy_sha256"] != receipt["pricing_policy_sha256"] or quota["policy_version"] != receipt["pricing_policy_version"] or quota["policy_sha256"] != receipt["pricing_policy_sha256"]:
             raise ValueError("snapshot policy identity does not match receipt")
         if receipt["pricing_result_sha256"] != hashlib.sha256(_canonical(pricing)).hexdigest() or receipt["quota_result_sha256"] != hashlib.sha256(_canonical(quota)).hexdigest():
@@ -575,6 +588,13 @@ def _verify_maintenance(
                 pass
     if errors:
         return False, [f"FAIL  {error}" for error in errors], None
+    if source_only:
+        # The source check validates the complete immutable evidence, but never
+        # hands a maintenance snapshot to the real archive admission path.
+        return True, ["PASS  project-estimation maintenance receipt and closed inventory",
+                      *[f"BLOCKED RELEASE  {message}" for message in expired]], None
+    if expired:
+        return False, [f"FAIL  project-estimation maintenance verification failed: {message}" for message in expired], None
     snapshot = MaintenanceSnapshot(
         members=tuple(
             FrozenMaintenanceMember(
@@ -604,6 +624,14 @@ def admit_maintenance(
 
 def verify_maintenance(root: Path, *, expected_version: str, today: _datetime.date | None = None) -> tuple[bool, list[str]]:
     ok, lines, _snapshot = _verify_maintenance(root, expected_version=expected_version, today=today)
+    return ok, lines
+
+
+def verify_source_maintenance(root: Path, *, expected_version: str,
+                              today: _datetime.date | None = None) -> tuple[bool, list[str]]:
+    """Validate source integrity without authorizing an archive or release."""
+    ok, lines, _snapshot = _verify_maintenance(root, expected_version=expected_version,
+                                                today=today, source_only=True)
     return ok, lines
 
 

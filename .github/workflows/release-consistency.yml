@@ -5,18 +5,21 @@ name: Release consistency
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
-  # Cut Actions-minute burn: cancel superseded in-flight PR runs (each tiny job
-  # is billed a full minute). These are single-trigger pull_request jobs, so the group
-  # is per-PR (github.ref = refs/pull/N/merge); the dual-trigger same-commit race
-  # the sibling workspace gates face does not apply. (cancel-in-progress keeps its
-  # ref!=main guard for uniformity, though these workflows never run on main.)
+  # Cancel superseded PR runs, but never interrupt main readiness.
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   consistency:
+    if: github.event_name == 'pull_request'
     # Public pull requests never execute on a persistent self-hosted machine.
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -29,5 +32,41 @@ jobs:
         run: python scripts/test_check_release_consistency.py
       - name: Fetch main for the monotonicity comparison
         run: git fetch --depth=1 origin main:refs/remotes/origin/main
-      - name: Check release-version consistency + monotonicity
-        run: python scripts/check_release_consistency.py --against-ref origin/main
+      - name: Check source-version consistency + monotonicity
+        run: python scripts/check_release_consistency.py --source-only --against-ref origin/main
+
+  release-readiness:
+    # Report real release qualification separately. Expiration must stay red
+    # here, but it is not a failure of source tests or a dependency-only PR.
+    # The signed-tag release workflow independently reruns the same strict
+    # verifier and archive admission.
+    name: Release readiness (strict)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Require current release evidence
+        run: python3 scripts/check_release_consistency.py
+      - name: Rehearse policy archive and release evidence
+        run: |
+          set -euo pipefail
+          TMPDIR_RELEASE="$(mktemp -d)"
+          VERSION="$(python3 -c 'import json; print(json.load(open("plugins/agent-collab/.claude-plugin/plugin.json"))["version"])')"
+          ARCHIVE="$TMPDIR_RELEASE/agent-collab v${VERSION}.plugin"
+          python3 scripts/build_plugin_archive.py --output "$ARCHIVE"
+          python3 scripts/build_release_evidence.py \
+            --archive "$ARCHIVE" \
+            --version "$VERSION" \
+            --created 2026-07-12T00:00:00Z \
+            --sbom "$TMPDIR_RELEASE/agent-collab-v${VERSION}.spdx.json" \
+            --checksum "$ARCHIVE.sha256"
+          (cd "$TMPDIR_RELEASE" && shasum -a 256 -c "agent-collab v${VERSION}.plugin.sha256")
+          python3 -m json.tool \
+            "$TMPDIR_RELEASE/agent-collab-v${VERSION}.spdx.json" >/dev/null

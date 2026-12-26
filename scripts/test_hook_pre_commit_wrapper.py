@@ -96,6 +96,7 @@ class PreCommitWrapperTests(unittest.TestCase):
         self.assertIn(
             str(self.root / "scripts" / "check_release_consistency.py"), calls[0]
         )
+        self.assertIn("--source-only", calls[0])
         self.assertNotIn("elsewhere", calls[0])
 
     def test_rev_parse_failure_blocks_the_commit(self) -> None:

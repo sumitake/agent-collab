@@ -166,9 +166,16 @@ are:
    Python matrix.
 3. **Distribution:** exactly one public package, correct manifests, no retired
    package trees, and deterministic archives/evidence.
-4. **Release consistency:** versions, README markers, marketplaces, manifests,
-   changelog inputs, tag rules, and the version/hash/freshness-bound
-   project-estimation maintenance receipt agree.
+4. **Source consistency and release readiness:** ordinary source CI checks
+   versions, README markers, marketplaces, manifests, changelog inputs, and
+   full project-estimation receipt integrity. A previously valid but expired
+   receipt is reported as blocked release evidence, not as a code-test
+   failure. Changes to the maintenance data or package version relative to main
+   require strict verification in the consistency check. The separate strict readiness job uses the actual UTC date and
+   runs the real archive/evidence rehearsal only after release qualification
+   succeeds. The signed-tag release workflow independently requires the same
+   strict verification and archive admission; source health is not release
+   approval.
 5. **Public-export safety:** active tree and locally reachable history contain
    no provider executor source, raw invocation recipes, credentials, private
    paths, retired trees, or unreviewed artifacts.

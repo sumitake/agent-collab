@@ -175,13 +175,14 @@ python3 scripts/build_marketplace.py --check
 python3 scripts/build-changelog.py --dry-run
 python3 -m unittest discover -s tests -t . -v
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
-python3 scripts/check_release_consistency.py
+python3 scripts/check_release_consistency.py --source-only
 python3 scripts/check-public-export-safety.py --active-tree
 python3 scripts/secret_scan.py
 git diff --check
 ```
 
-Archive/release validation additionally requires the canonical final signed
+Source integrity is not release qualification; the strict default consistency
+check and archive admission use the actual UTC date. Archive/release validation additionally requires the canonical final signed
 runtime artifact and generated manifest. Public source work must not rebuild,
 sign, notarize, or hand-edit either artifact.
 

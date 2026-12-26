@@ -24,7 +24,7 @@ python3 scripts/build_skills.py
 python3 scripts/build_marketplace.py
 python3 -m unittest discover -s tests -t . -v
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
-python3 scripts/check_release_consistency.py
+python3 scripts/check_release_consistency.py --source-only
 python3 scripts/check-public-export-safety.py --active-tree
 git diff --check
 ```
@@ -35,7 +35,10 @@ aggregate prior, pricing snapshot, quota snapshot, and version-bound receipt;
 never substitute fixtures or raw evidence. Run
 `scripts/verify_project_estimation_maintenance.py` directly when diagnosing the
 gate. `scripts/check_release_consistency.py` and the remote release workflow
-must both reject a missing, stale, mismatched, or privacy-unsafe handoff. See
+must both reject a missing, stale, mismatched, or privacy-unsafe handoff.
+Ordinary source CI uses `--source-only` to validate all receipt integrity
+without authorizing a release. Strict release readiness and the actual
+signed-tag path use the default current-date check, never source-only mode. See
 [`docs/architecture/project-estimation.md`](docs/architecture/project-estimation.md).
 
 Commit only a unique `changelog.d/` fragment for user-visible changes. The
