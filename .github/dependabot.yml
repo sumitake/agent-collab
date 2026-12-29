@@ -32,10 +32,10 @@ updates:
       time: "06:00"
       timezone: "America/Los_Angeles"
     open-pull-requests-limit: 5
-    # Group only patch + minor bumps into ONE auto-mergeable PR (the gate allows
-    # patch/minor); MAJOR bumps fall out to their own individual PRs, each HELD
-    # by the gate for manual review. This lets safe updates auto-merge routinely
-    # while majors still wait (operator direction 2026-08-19). On this PUBLIC
+    # Keep CodeQL init/analyze paired for both version and security updates.
+    # The existing merge gate still holds any major update for manual review,
+    # including a grouped CodeQL major. Group other patch/minor bumps together;
+    # other major bumps remain individual held PRs. On this PUBLIC
     # repo, CodeRabbit is available as an additional free reviewer: on-demand
     # via an `@coderabbitai review` comment, or automatically once enabled in
     # CodeRabbit's org settings (its default auto-review skips repos under 10
@@ -43,6 +43,14 @@ updates:
     # resolution. It is a bonus semantic layer, never a dependency; the
     # deterministic gate stands on its own.
     groups:
+      codeql-actions:
+        applies-to: version-updates
+        patterns:
+          - "github/codeql-action/*"
+      codeql-security:
+        applies-to: security-updates
+        patterns:
+          - "github/codeql-action/*"
       actions:
         applies-to: version-updates
         patterns:
